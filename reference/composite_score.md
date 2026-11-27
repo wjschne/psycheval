@@ -1,6 +1,7 @@
 # Compute composite score
 
-Compute composite score
+Computes a standardized weighted composite of subtest scores, rescaled
+to the composite's metric.
 
 ## Usage
 
@@ -28,11 +29,12 @@ composite_score(
 
 - mu_x:
 
-  Vector of subtest means
+  Vector of subtest means (or a single mean for all subtests)
 
 - sigma_x:
 
-  Vector of subtest standard deviations
+  Vector of subtest standard deviations (or a single standard deviation
+  for all subtests)
 
 - mu_composite:
 
@@ -44,11 +46,11 @@ composite_score(
 
 - w:
 
-  Vector of weights
+  Vector of weights (defaults to equal weights)
 
 ## Value
 
-composite score
+A single composite score
 
 ## Examples
 

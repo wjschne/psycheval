@@ -17,11 +17,16 @@ composite_covariance(Sigma, w, correlation = FALSE)
 
 - w:
 
-  Weight matrix. Must have the same number of rows as R
+  Weight matrix. Must have the same number of rows as `Sigma`
 
 - correlation:
 
-  If TRUE, return correlations instead of covariances
+  If `TRUE`, return correlations instead of covariances
+
+## Value
+
+A covariance (or correlation) matrix of the weighted composites, with
+one row and column per column of `w`
 
 ## Examples
 

@@ -1,6 +1,10 @@
 # Difference score statistics
 
-Difference score statistics
+Computes the reliability of the difference between two scores, a
+confidence interval for the true difference, the statistical
+significance of the observed difference, and the prevalence of a
+difference at least as large in the population. Assumes bivariate
+normality and uncorrelated measurement errors.
 
 ## Usage
 
@@ -54,7 +58,8 @@ difference_score(
 
 - ci:
 
-  confidence interval of difference score
+  confidence level (between 0 and 1) of the confidence interval of the
+  true difference score. The interval is always two-sided.
 
 - mu_x:
 
@@ -74,11 +79,31 @@ difference_score(
 
 - tails:
 
-  for significance and prevalence of difference scores
+  number of tails (1 or 2) for the significance and prevalence of the
+  difference score
 
 ## Value
 
-list
+A list with the following elements:
+
+- `d` - Observed difference (`x - y`)
+
+- `d_ci_lb`, `d_ci_ub` - Lower and upper bounds of the confidence
+  interval around the estimated true difference
+
+- `d_sig` - p-value of the observed difference under the null hypothesis
+  that the true scores of x and y are equal
+
+- `d_prevalence` - Proportion of the population with a difference at
+  least as extreme as `d` (relative to the expected difference,
+  `mu_x - mu_y`)
+
+- `sd_d` - Population standard deviation of observed differences
+
+- `r_dd` - Reliability of the difference score
+
+- `x`, `y`, `r_xx`, `r_yy`, `r_xy`, `mu_x`, `mu_y`, `sigma_x`,
+  `sigma_y`, `tails`, `ci` - The input values
 
 ## Examples
 

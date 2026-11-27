@@ -1,6 +1,6 @@
-# Given a true score, what is the probability a true score is below a threshold?
+# Given an observed score, what is the probability the true score is below a threshold?
 
-Assumes multivaraiate normality of true and observed scores
+Assumes bivariate normality of true and observed scores.
 
 ## Usage
 
@@ -32,7 +32,7 @@ p_true_score_less_than_threshold(x, threshold, rxx, mu = 100, sigma = 15)
 
 ## Value
 
-a probability
+A vector of probabilities
 
 ## Examples
 

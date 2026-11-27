@@ -10,11 +10,12 @@
 Source:
 [`DESCRIPTION`](https://github.com/wjschne/psycheval/blob/main/DESCRIPTION)
 
-Schneider W (2026). *psycheval: A psychological evaluation toolkit*. R
-package version 0.1.2, <https://github.com/wjschne/psycheval>.
+Schneider W (2026). *psycheval: Psychometric Tools for Individual
+Psychological Evaluations*. R package version 0.1.2,
+<https://github.com/wjschne/psycheval>.
 
     @Manual{,
-      title = {psycheval: A psychological evaluation toolkit},
+      title = {psycheval: Psychometric Tools for Individual Psychological Evaluations},
       author = {W. Joel Schneider},
       year = {2026},
       note = {R package version 0.1.2},

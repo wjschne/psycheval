@@ -1,6 +1,8 @@
-# Convert W scores to a probabilities
+# Convert W scores to probabilities
 
-Convert W scores to a probabilities
+Computes the probability that a person with ability `w` correctly
+answers an item with difficulty `refw` under the Rasch model scaled in W
+units (a 20-point W difference corresponds to odds of 9 to 1).
 
 ## Usage
 
@@ -12,11 +14,11 @@ w2p(w = 500, refw = 500)
 
 - w:
 
-  person ability in w-score units
+  person ability in W-score units
 
 - refw:
 
-  item difficulty in w-score units
+  item difficulty in W-score units
 
 ## Value
 

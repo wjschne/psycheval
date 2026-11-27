@@ -27,8 +27,9 @@ rpi(
 
 - scale:
 
-  number vector of scaling factor. The default value (`log(9) / 20`)
-  assumes that x and mu are W scores.
+  numeric vector of scaling factors (the number of ability units per
+  logit). The default value (`20 / log(9)`) assumes that `x` and `mu`
+  are W scores.
 
 - criterion:
 
@@ -36,18 +37,19 @@ rpi(
 
 - reverse:
 
-  boolean. If TRUE, the criterion refers to the proficiency of the
+  logical. If `TRUE`, the criterion refers to the proficiency of the
   person instead of the proficiency of the peer group. In other words,
-  the role of the x and mu are reversed.
+  the roles of `x` and `mu` are reversed.
 
 - interpretation:
 
-  If TRUE, the rpi's print method will provide an interpretation of the
-  relative proficiency.
+  If `TRUE`, the print method provides an interpretation of the relative
+  proficiency.
 
 ## Value
 
-numeric
+A numeric vector of probabilities with class `rpi` and attributes
+`criterion`, `reverse`, `interpretation`, and `scale`
 
 ## Examples
 
@@ -56,13 +58,13 @@ numeric
 # an item that a person with a 500 W score can pass with a
 # probability of .90?
 rpi(x = 540, mu = 500, criterion = .9)
-#> 0.9986301
+#> [1] 0.9986301
 # Same as above but with an interpretive statement
 rpi(x = 540, mu = 500, criterion = .9, interpretation = TRUE)
-#> When a same-age peer of average ability has a 1 probability of answering an item correctly, this person has a 1 probability of answering it correctly.
+#> When a same-age peer of average ability has a 0.90 probability of answering an item correctly, this person has a 1.00 probability of answering it correctly.
 # When a person with a W score of 540 has a .9 probability of
 # passing an item, what is the probability that a person with a W
 # score of 500 will pass it?
 rpi(x = 540, mu = 500, criterion = .9, reverse = TRUE, interpretation = TRUE)
-#> When this person has a 1 probability of answering an item correctly, a same-age peer of average ability has a 0 probability of answering it correctly.
+#> When this person has a 0.90 probability of answering an item correctly, a same-age peer of average ability has a 0.10 probability of answering it correctly.
 ```

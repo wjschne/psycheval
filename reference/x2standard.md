@@ -1,14 +1,17 @@
 # Convert x to a standard score
 
-Convert x to a standard score
+Linearly rescales scores to a new mean and standard deviation and
+returns them as a
+[standard_score](https://wjschne.github.io/psycheval/reference/standard_score.md)
+object.
 
 ## Usage
 
 ``` r
 x2standard(
   x,
-  mu_x = mean(x, na.rm = TRUE),
-  sigma_x = stats::sd(x, na.rm = TRUE),
+  mu_x = NULL,
+  sigma_x = NULL,
   mu_new = 100,
   sigma_new = 15,
   digits = ifelse(sigma_new == 1, 2, 0),
@@ -21,15 +24,21 @@ x2standard(
 
 - x:
 
-  a numeric vector
+  a numeric vector or a
+  [standard_score](https://wjschne.github.io/psycheval/reference/standard_score.md)
+  object
 
 - mu_x:
 
-  mean of current scores
+  mean of current scores. If `NULL`, the sample mean of `x` is used (or
+  the `mu` property if `x` is a
+  [standard_score](https://wjschne.github.io/psycheval/reference/standard_score.md)).
 
 - sigma_x:
 
-  standard deviation of current scores
+  standard deviation of current scores. If `NULL`, the sample standard
+  deviation of `x` is used (or the `sigma` property if `x` is a
+  [standard_score](https://wjschne.github.io/psycheval/reference/standard_score.md)).
 
 - mu_new:
 
@@ -41,38 +50,31 @@ x2standard(
 
 - digits:
 
-  rounding digits
+  number of decimal digits used when displaying confidence intervals
+  (defaults to 2 for z-scores and 0 otherwise)
 
 - rxx:
 
-  reliability coefficient
+  reliability coefficient. If `x` is a
+  [standard_score](https://wjschne.github.io/psycheval/reference/standard_score.md)
+  and `rxx` is not supplied, the `rxx` property of `x` is used.
 
 - ci_level:
 
-  confidence interval percentage
+  confidence level (between 0 and 1). If `x` is a
+  [standard_score](https://wjschne.github.io/psycheval/reference/standard_score.md)
+  and `ci_level` is not supplied, the `ci_level` property of `x` is
+  used.
 
 ## Value
 
-numeric vector
+a
+[standard_score](https://wjschne.github.io/psycheval/reference/standard_score.md)
+object
 
 ## Examples
 
 ``` r
 x2standard(13, mu_x = 10, sigma_x = 3)
-#> <psycheval::standard_score> num 115
-#>  @ mu                           : num 100
-#>  @ sigma                        : num 15
-#>  @ rxx                          : num 0.95
-#>  @ ci_level                     : num 0.95
-#>  @ estimated_true_score         : num 114
-#>  @ estimated_true_score_rescaled: num 115
-#>  @ standard_error_of_measurement: num 3.35
-#>  @ standard_error_of_estimation : num 3.27
-#>  @ z                            : num 1.96
-#>  @ margin_of_error              : num 6.41
-#>  @ ci_lower_bound               : num 108
-#>  @ accuracy                     : num 1
-#>  @ ci_upper_bound               : num 121
-#>  @ ci                           : chr "108—121"
-#>  @ percentile                   : chr ".84"
+#> [1] 115
 ```

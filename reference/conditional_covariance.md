@@ -1,6 +1,10 @@
-# Conditional Covariance
+# Conditional means and covariances
 
-Conditional Covariance
+Computes the means and covariance matrix of outcome variables
+conditioned on observed values of predictor variables, assuming
+multivariate normality. Variables in `sigma` that are not named in `x`
+are treated as outcomes. Predictors in `x` with missing values (`NA`)
+are treated as unobserved and become outcomes.
 
 ## Usage
 
@@ -30,7 +34,7 @@ list of conditional means and a covariance matrix
 - `mu_conditional` - The means of the outcome variables conditioned on
   the values of the predictors in vector x.
 
-- `mu_sigma` - The covariance matrix of the outcome variables
+- `sigma_conditional` - The covariance matrix of the outcome variables
   conditioned on the values of the predictors in vector x.
 
 - `descriptives_conditional` - A data frame of means and standard
@@ -41,9 +45,9 @@ list of conditional means and a covariance matrix
 
 - `sigma` - The unconditional covariance matrix from the sigma parameter
 
-- `mu` - Anamed vector of unconditional means
+- `mu` - A named vector of unconditional means
 
-- `beta` - Regression Coefficients for finding mu_conditional
+- `beta` - Regression coefficients for finding mu_conditional
 
 ## Examples
 
@@ -69,7 +73,7 @@ sigma <- matrix(
   )
 )
 
-# Conditoinal means and covariance matrix
+# Conditional means and covariance matrix
 conditional_covariance(x = x, sigma = sigma, mu = mu)
 #> $mu_conditional
 #>   B   C 
@@ -100,8 +104,8 @@ conditional_covariance(x = x, sigma = sigma, mu = mu)
 #> 0 0 0 
 #> 
 #> $beta
-#>      [,1]
-#> [1,]  0.5
-#> [2,]  0.5
+#>     A
+#> B 0.5
+#> C 0.5
 #> 
 ```

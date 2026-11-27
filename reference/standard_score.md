@@ -1,6 +1,8 @@
-# create standard scores
+# Create standard scores
 
-computes confidence intervals, percentiles
+An S7 class for observed standard scores. Computed properties give the
+estimated true score, standard errors, confidence intervals around the
+estimated true score, and percentile ranks.
 
 ## Usage
 
@@ -19,7 +21,7 @@ standard_score(
 
 - .data:
 
-  obtained score
+  observed score(s)
 
 - mu:
 
@@ -31,21 +33,26 @@ standard_score(
 
 - rxx:
 
-  reliability coefficient
+  reliability coefficient (between 0 and 1)
 
 - ci_level:
 
-  confidence level
+  confidence level (between 0 and 1, exclusive)
 
 - accuracy:
 
-  rounding accuracy
+  rounding accuracy used when formatting `ci`
 
 ## Slots
 
 - `estimated_true_score`:
 
-  estimated true score
+  estimated true score (regressed toward the mean by `rxx`)
+
+- `estimated_true_score_rescaled`:
+
+  estimated true score rescaled to the observed score metric (regressed
+  toward the mean by `sqrt(rxx)`)
 
 - `standard_error_of_measurement`:
 
@@ -73,35 +80,22 @@ standard_score(
 
 - `ci`:
 
-  CI as a range
+  CI as a formatted range (character)
 
 - `percentile`:
 
-  percentile
+  percentile rank expressed as a proportion and formatted as character
+  without a leading zero (e.g., `".98"`). Extreme values are shown with
+  one significant digit (e.g., `".001"` or `".999"`).
 
 ## Examples
 
 ``` r
 x <- standard_score(140, rxx = .97)
 x
-#> <psycheval::standard_score> num 140
-#>  @ mu                           : int 100
-#>  @ sigma                        : num 15
-#>  @ rxx                          : num 0.97
-#>  @ ci_level                     : num 0.95
-#>  @ estimated_true_score         : num 139
-#>  @ estimated_true_score_rescaled: num 139
-#>  @ standard_error_of_measurement: num 2.6
-#>  @ standard_error_of_estimation : num 2.56
-#>  @ z                            : num 1.96
-#>  @ margin_of_error              : num 5.02
-#>  @ ci_lower_bound               : num 134
-#>  @ accuracy                     : num 1
-#>  @ ci_upper_bound               : num 144
-#>  @ ci                           : chr "134—144"
-#>  @ percentile                   : chr ".996"
+#> [1] 140
 x@ci
-#> [1] "134—144"
+#> [1] "134–144"
 x@percentile
 #> [1] ".996"
 x@estimated_true_score

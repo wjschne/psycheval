@@ -1,6 +1,9 @@
-# General a multivariate confidence interval for a set of scores
+# Generate multivariate confidence intervals for a set of scores
 
-General a multivariate confidence interval for a set of scores
+Computes confidence intervals for true scores using each observed score
+alone (univariate) and using all observed scores simultaneously
+(multivariate). Assumes multivariate normality and uncorrelated
+measurement errors.
 
 ## Usage
 
@@ -12,27 +15,27 @@ multivariate_ci(x, r_xx, mu, sigma, ci = 0.95, v_names = names(x))
 
 - x:
 
-  a vector of scores
+  a vector of observed scores
 
 - r_xx:
 
-  a vector reliability coefficients
+  a vector of reliability coefficients
 
 - mu:
 
-  a vector means
+  a vector of population means
 
 - sigma:
 
-  a covariance matrix
+  a covariance matrix of the observed scores
 
 - ci:
 
-  confidence level
+  confidence level (between 0 and 1)
 
 - v_names:
 
-  a vector of names
+  a vector of variable names
 
 ## Value
 
@@ -54,7 +57,7 @@ A data frame with the following columns:
   scores
 
 - `see_multivariate` - Standard error of the estimate computed from the
-  corresponding reliability coefficient
+  conditional covariance of the true scores given all observed scores
 
 - `upper_univariate` - upper bound of univariate confidence interval
 
@@ -63,6 +66,9 @@ A data frame with the following columns:
 - `upper_multivariate` - upper bound of multivariate confidence interval
 
 - `lower_multivariate` - lower bound of multivariate confidence interval
+
+The conditional covariance matrix of the true scores is attached as the
+attribute `"conditional_covariance"`.
 
 ## Examples
 
@@ -86,22 +92,22 @@ r_xx <- c(
 )
 
 # Correlation matrix
-R <- ("
-  index  vci   vsi   fri   wmi   psi
-  vci    1.00  0.59  0.59  0.53  0.30
-  vsi    0.59  1.00  0.62  0.50  0.36
-  fri    0.59  0.62  1.00  0.53  0.31
-  wmi    0.53  0.50  0.53  1.00  0.36
-  psi    0.30  0.36  0.31  0.36  1.00") |>
-  I() |>
-  readr::read_tsv(show_col_types = FALSE) |>
-  tibble::column_to_rownames("index") |>
-  as.matrix()
+R <- matrix(
+  c(
+    1.00, 0.59, 0.59, 0.53, 0.30,
+    0.59, 1.00, 0.62, 0.50, 0.36,
+    0.59, 0.62, 1.00, 0.53, 0.31,
+    0.53, 0.50, 0.53, 1.00, 0.36,
+    0.30, 0.36, 0.31, 0.36, 1.00
+  ),
+  nrow = 5,
+  dimnames = list(names(x), names(x))
+)
 
 # Covariance matrix
 sigma <- R * 15^2
 
-# Population means#'
+# Population means
 mu <- rep(100, 5)
 
 mci <- multivariate_ci(
