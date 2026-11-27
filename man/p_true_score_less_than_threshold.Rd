@@ -2,7 +2,7 @@
 % Please edit documentation in R/main.R
 \name{p_true_score_less_than_threshold}
 \alias{p_true_score_less_than_threshold}
-\title{Given a true score, what is the probability a true score is below a threshold?}
+\title{Given an observed score, what is the probability the true score is below a threshold?}
 \usage{
 p_true_score_less_than_threshold(x, threshold, rxx, mu = 100, sigma = 15)
 }
@@ -18,10 +18,10 @@ p_true_score_less_than_threshold(x, threshold, rxx, mu = 100, sigma = 15)
 \item{sigma}{population standard deviation (default = 15)}
 }
 \value{
-a probability
+A vector of probabilities
 }
 \description{
-Assumes multivaraiate normality of true and observed scores
+Assumes bivariate normality of true and observed scores.
 }
 \examples{
 # What is the probability that a true score is 70 or less when

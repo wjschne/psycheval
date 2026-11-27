@@ -32,33 +32,45 @@ You can install the development version of psycheval like so:
 install.packages("psycheval", repos = c('https://wjschne.r-universe.dev', 'https://cloud.r-project.org'))
 ```
 
+# Standard Scores
+
+Standard scores have a known mean and a known standard deviation. By default standard scores have a mean of 100 and a standard deviation of 15, but other metrics are possible
+
+| Metric         | Mean | SD  |
+|:---------------|:----:|:---:|
+| *z*-score      |  0   |  1  |
+| Stanine        |  5   |  2  |
+| Sten           | 5.5  |  2  |
+| Scaled Score   |  10  |  3  |
+| T-Score        |  50  | 10  |
+| Standard Score | 100  | 15  |
 
 # Convert a variable to standard scores
 
-Suppose you have a scaled score of 12 (*&mu;* = 10, *&sigma;* = 3) that you want to convert to a standard score (*&mu;* = 100, *&sigma;* = 15).
+Suppose you have a scaled score of 13 (*&mu;* = 10, *&sigma;* = 3) that you want to convert to a standard score (*&mu;* = 100, *&sigma;* = 15).
 
 ```{r}
 #| label: standardscore
 library(psycheval)
-x2standard(12, mu_x = 10, sigma_x = 3)
+x2standard(13, mu_x = 10, sigma_x = 3)
 ```
 
-To convert to a z-score (*&mu;* = 0, *&sigma;* = 1):
+To convert a scaled score (*&mu;* = 10, *&sigma;* = 3) to a z-score (*&mu;* = 0, *&sigma;* = 1):
 
 ```{r}
 #| label: x2standard
-x2standard(12,
+x2standard(13,
   mu_x = 10, sigma_x = 3,
   mu_new = 0, sigma_new = 1
 )
 ```
 
 
-To convert to T-score (*&mu;* = 50, *&sigma;* = 10):
+To convert a scaled score (*&mu;* = 10, *&sigma;* = 3) to a T-score (*&mu;* = 50, *&sigma;* = 10):
 
 ```{r}
 #| label: x2t
-x2standard(12,
+x2standard(13,
   mu_x = 10, sigma_x = 3,
   mu_new = 50, sigma_new = 10
 )
@@ -218,8 +230,8 @@ d_ci |>
   ) |>
   ggplot(aes(score, mu, color = type)) +
   geom_point(aes(y = x), color = "gray20", size = 2.5) +
-  geom_text(aes(y = x, label = x), color = "gray30", vjust = -1) +
-  geom_pointrange(aes(ymin = lower, ymax = upper), position = position_dodge(0.8)) +
+  geom_text(aes(y = x, label = x), color = "gray30", vjust = -1, size = 16 * .8, size.unit = "pt") +
+  geom_pointrange(aes(ymin = lower, ymax = upper), position = position_dodge(1)) +
   geom_vline(xintercept = 0:5 + .5, linewidth = 0.25, color = "gray70") +
   labs(x = NULL, color = "95%\nConfidence\nInterval") +
   theme_minimal(base_size = 16) +

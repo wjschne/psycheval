@@ -18,11 +18,14 @@ estimated_stability(
 )
 }
 \arguments{
-\item{age}{age at initial testing}
+\item{age}{age (in years) at initial testing}
 
-\item{interval}{year between tests}
+\item{interval}{years between tests}
 
-\item{different_battery_family}{different battery family (e.g., WAIS and Stanford-Binet). Defaults to \code{FALSE}, meaning either the same test or test from the same battery family (e.g., WISC and WAIS))}
+\item{different_battery_family}{logical. \code{TRUE} if the two tests are from
+different battery families (e.g., WAIS and Stanford-Binet). Defaults to
+\code{FALSE}, meaning either the same test or a test from the same battery
+family (e.g., WISC and WAIS).}
 
 \item{b0}{Horizontal asymptote}
 
@@ -39,10 +42,12 @@ estimated_stability(
 \item{b6}{Different battery family effect}
 }
 \value{
-a correlation stability coefficient
+A numeric vector of estimated test-retest (stability) correlations
 }
 \description{
-Uses best fitting model of general ability from Table 3 from Breit, M., Scherrer, V., Tucker-Drob, E. M., & Preckel, F. (2024). The stability of cognitive abilities: A meta-analytic review of longitudinal studies. Psychological Bulletin. https://doi.org/10.1037/bul0000425
+Uses the best-fitting model of general ability from Table 3 of Breit et al.
+(2024). Age is centered at 20 years and the retest interval is centered at
+5 years.
 }
 \examples{
 estimated_stability(
@@ -50,4 +55,10 @@ estimated_stability(
   interval = 6,
   different_battery_family = TRUE
 )
+}
+\references{
+Breit, M., Scherrer, V., Tucker-Drob, E. M., & Preckel, F.
+(2024). The stability of cognitive abilities: A meta-analytic review of
+longitudinal studies. \emph{Psychological Bulletin}.
+\doi{10.1037/bul0000425}
 }

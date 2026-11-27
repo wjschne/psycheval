@@ -18,19 +18,22 @@ rpi(
 
 \item{mu}{numeric vector of ability scores of reference group}
 
-\item{scale}{number vector of scaling factor. The default value (\code{log(9) / 20}) assumes that x and mu are W scores.}
+\item{scale}{numeric vector of scaling factors (the number of ability units
+per logit). The default value (\code{20 / log(9)}) assumes that \code{x} and \code{mu}
+are W scores.}
 
 \item{criterion}{numeric proficiency criterion (between 0 and 1, exclusive)}
 
-\item{reverse}{boolean. If TRUE, the criterion refers to the
+\item{reverse}{logical. If \code{TRUE}, the criterion refers to the
 proficiency of the person instead of the proficiency of the peer
-group. In other words, the role of the x and mu are reversed.}
+group. In other words, the roles of \code{x} and \code{mu} are reversed.}
 
-\item{interpretation}{If TRUE, the rpi's print method will provide an interpretation of
-the relative proficiency.}
+\item{interpretation}{If \code{TRUE}, the print method provides an
+interpretation of the relative proficiency.}
 }
 \value{
-numeric
+A numeric vector of probabilities with class \code{rpi} and attributes
+\code{criterion}, \code{reverse}, \code{interpretation}, and \code{scale}
 }
 \description{
 Convert ability (in W scores by default) to relative proficiency index

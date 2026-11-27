@@ -39,25 +39,20 @@ test_that("conditional_covariance", {
 
 test_that("composite score", {
   x <- c(1, 1)
-  R <- matrix(c(1, 0, 0, 1), nrow = 2)
+  R <- diag(2)
   composite <- composite_score(
-    x <- x,
-    R <- R,
-    mu_x <- 0,
-    sigma_x <- 1,
-    mu_composite <- 0,
-    sigma_composite <- 1
+    x = x, R = R, mu_x = 0, sigma_x = 1,
+    mu_composite = 0, sigma_composite = 1
   )
   expect_equal(composite, sqrt(2))
   composite2 <- composite_score(
-    x <- x,
-    R <- R,
-    mu_x <- 0,
-    sigma_x <- 1,
-    mu_composite <- 0,
-    sigma_composite <- 1,
-    w <- c(sqrt(3) / 2, .5)
+    x = x, R = R, mu_x = 0, sigma_x = 1,
+    mu_composite = 0, sigma_composite = 1,
+    w = c(sqrt(3) / 2, .5)
   )
+  expect_equal(composite2, sqrt(3) / 2 + .5)
+  expect_error(composite_score(x, c(1, 0, 0, 1)), "R must be a square matrix")
+  expect_error(composite_score(x, R, sigma_x = c(1, 1, 1)), "x and sigma_x")
 })
 
 test_that("p_true_score_less_than_threshold", {
@@ -65,4 +60,44 @@ test_that("p_true_score_less_than_threshold", {
   expect_length(p_true_score_less_than_threshold(c(1, 0), 1, .9, mu = 0, sigma = 1), 2)
 })
 
-p_true_score_less_than_threshold(0, 1, .9, mu = 0, sigma = 1)
+
+test_that("conditional_covariance handles missing predictors", {
+  s <- matrix(.5, 3, 3, dimnames = list(c("A", "B", "C"), c("A", "B", "C")))
+  diag(s) <- 1
+  expected <- conditional_covariance(c(A = 1), s)
+  observed <- conditional_covariance(c(B = NA, A = 1), s)
+  expect_equal(observed$mu_conditional, expected$mu_conditional)
+  expect_equal(observed$sigma_conditional, expected$sigma_conditional)
+  one_y <- conditional_covariance(c(A = 1, B = 1), s)
+  expect_equal(dimnames(one_y$sigma_conditional), list("C", "C"))
+})
+
+test_that("rpi prints and formats correctly", {
+  expect_equal(c(unclass(rpi(500, 500, criterion = .9))), .9)
+  expect_output(print(rpi(540, 500)), "0.998")
+  expect_output(
+    print(rpi(500, 500, interpretation = TRUE)),
+    "has a 0.90 probability of answering an item correctly, this person has a 0.90"
+  )
+  expect_length(rpi(c(540, 520), 500, criterion = c(.9, .8)), 2)
+})
+
+test_that("difference_score prevalence is centered on expected difference", {
+  ds <- difference_score(110, 100, mu_x = 110, mu_y = 100)
+  expect_equal(ds$d_prevalence, 1)
+})
+
+test_that("standard_score validates and computes properties", {
+  x <- standard_score(115, rxx = .91)
+  expect_equal(x@estimated_true_score, 113.65)
+  expect_equal(x@standard_error_of_estimation, 15 * sqrt(.91 * .09))
+  expect_equal(standard_score(100)@percentile, ".5")
+  expect_error(standard_score(100, rxx = 2), "rxx")
+  expect_output(print(x), "115")
+})
+
+test_that("x2standard keeps reliability of standard_score input", {
+  y <- x2standard(standard_score(12, mu = 10, sigma = 3, rxx = .7))
+  expect_equal(y@rxx, .7)
+  expect_equal(c(y), 110)
+})

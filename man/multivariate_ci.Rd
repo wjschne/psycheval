@@ -2,22 +2,22 @@
 % Please edit documentation in R/main.R
 \name{multivariate_ci}
 \alias{multivariate_ci}
-\title{General a multivariate confidence interval for a set of scores}
+\title{Generate multivariate confidence intervals for a set of scores}
 \usage{
 multivariate_ci(x, r_xx, mu, sigma, ci = 0.95, v_names = names(x))
 }
 \arguments{
-\item{x}{a vector of scores}
+\item{x}{a vector of observed scores}
 
-\item{r_xx}{a vector reliability coefficients}
+\item{r_xx}{a vector of reliability coefficients}
 
-\item{mu}{a vector means}
+\item{mu}{a vector of population means}
 
-\item{sigma}{a covariance matrix}
+\item{sigma}{a covariance matrix of the observed scores}
 
-\item{ci}{confidence level}
+\item{ci}{confidence level (between 0 and 1)}
 
-\item{v_names}{a vector of names}
+\item{v_names}{a vector of variable names}
 }
 \value{
 A data frame with the following columns:
@@ -28,15 +28,21 @@ A data frame with the following columns:
 \item \code{mu_univariate} - Expected true score estimated from the corresponding observed score
 \item \code{see_univariate} - Standard error of the estimate computed from the corresponding reliability coefficient
 \item \code{mu_multivariate} - Expected true score estimated from all observed scores
-\item \code{see_multivariate} - Standard error of the estimate computed from the corresponding reliability coefficient
+\item \code{see_multivariate} - Standard error of the estimate computed from the conditional covariance of the true scores given all observed scores
 \item \code{upper_univariate} - upper bound of univariate confidence interval
 \item \code{lower_univariate} - lower bound of univariate confidence interval
 \item \code{upper_multivariate} - upper bound of multivariate confidence interval
 \item \code{lower_multivariate} - lower bound of multivariate confidence interval
 }
+
+The conditional covariance matrix of the true scores is attached as the
+attribute \code{"conditional_covariance"}.
 }
 \description{
-General a multivariate confidence interval for a set of scores
+Computes confidence intervals for true scores using each observed score
+alone (univariate) and using all observed scores simultaneously
+(multivariate). Assumes multivariate normality and uncorrelated
+measurement errors.
 }
 \examples{
 # Observed Scores
@@ -58,22 +64,22 @@ r_xx <- c(
 )
 
 # Correlation matrix
-R <- ("
-  index	vci 	vsi 	fri 	wmi 	psi
-  vci  	1.00	0.59	0.59	0.53	0.30
-  vsi  	0.59	1.00	0.62	0.50	0.36
-  fri  	0.59	0.62	1.00	0.53	0.31
-  wmi  	0.53	0.50	0.53	1.00	0.36
-  psi  	0.30	0.36	0.31	0.36	1.00") |>
-  I() |>
-  readr::read_tsv(show_col_types = FALSE) |>
-  tibble::column_to_rownames("index") |>
-  as.matrix()
+R <- matrix(
+  c(
+    1.00, 0.59, 0.59, 0.53, 0.30,
+    0.59, 1.00, 0.62, 0.50, 0.36,
+    0.59, 0.62, 1.00, 0.53, 0.31,
+    0.53, 0.50, 0.53, 1.00, 0.36,
+    0.30, 0.36, 0.31, 0.36, 1.00
+  ),
+  nrow = 5,
+  dimnames = list(names(x), names(x))
+)
 
 # Covariance matrix
 sigma <- R * 15^2
 
-# Population means#'
+# Population means
 mu <- rep(100, 5)
 
 mci <- multivariate_ci(

@@ -22,35 +22,52 @@ You can install the development version of psycheval like so:
 install.packages("psycheval", repos = c('https://wjschne.r-universe.dev', 'https://cloud.r-project.org'))
 ```
 
+# Standard Scores
+
+Standard scores have a known mean and a known standard deviation. By
+default standard scores have a mean of 100 and a standard deviation of
+15, but other metrics are possible
+
+| Metric         | Mean | SD  |
+|:---------------|:----:|:---:|
+| *z*-score      |  0   |  1  |
+| Stanine        |  5   |  2  |
+| Sten           | 5.5  |  2  |
+| Scaled Score   |  10  |  3  |
+| T-Score        |  50  | 10  |
+| Standard Score | 100  | 15  |
+
 # Convert a variable to standard scores
 
-Suppose you have a scaled score of 12 (*μ* = 10, *σ* = 3) that you want
+Suppose you have a scaled score of 13 (*μ* = 10, *σ* = 3) that you want
 to convert to a standard score (*μ* = 100, *σ* = 15).
 
 ``` r
 library(psycheval)
-x2standard(12, mu_x = 10, sigma_x = 3)
-#> [1] 110
+x2standard(13, mu_x = 10, sigma_x = 3)
+#> [1] 115
 ```
 
-To convert to a z-score (*μ* = 0, *σ* = 1):
+To convert a scaled score (*μ* = 10, *σ* = 3) to a z-score (*μ* = 0, *σ*
+= 1):
 
 ``` r
-x2standard(12,
+x2standard(13,
   mu_x = 10, sigma_x = 3,
   mu_new = 0, sigma_new = 1
 )
-#> [1] 0.67
+#> [1] 1
 ```
 
-To convert to T-score (*μ* = 50, *σ* = 10):
+To convert a scaled score (*μ* = 10, *σ* = 3) to a T-score (*μ* = 50,
+*σ* = 10):
 
 ``` r
-x2standard(12,
+x2standard(13,
   mu_x = 10, sigma_x = 3,
   mu_new = 50, sigma_new = 10
 )
-#> [1] 57
+#> [1] 60
 ```
 
 # Covariance of weighted sums
@@ -284,7 +301,6 @@ Compare the multivariate CI to the univariarte CI:
 
 <img src="man/figures/README-fig-multivariateci-1.png" alt="Comparing Univariate and Multivariate Confidence Intervals" width="100%" />
 <p class="caption">
-
 Multivariate Confidence Intervals
 </p>
 
@@ -299,7 +315,7 @@ correctly?
 
 ``` r
 rpi(x = 520, mu = 500)
-#> 0.9878
+#> [1] 0.9878
 ```
 
 Flipping the previous question, when a person with ability of W = 520
@@ -309,7 +325,7 @@ answer the question correctly?
 
 ``` r
 rpi(x = 520, mu = 500, reverse = TRUE)
-#> 0.5
+#> [1] 0.5
 ```
 
 Criteria other than .9 proficiency are also possible. For example, when
@@ -319,5 +335,5 @@ with ability of W = 520 will answer the question correctly?
 
 ``` r
 rpi(x = 520, mu = 500, criterion = .25)
-#> 0.75
+#> [1] 0.75
 ```

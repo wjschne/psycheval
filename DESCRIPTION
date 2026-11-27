@@ -1,6 +1,6 @@
 Package: psycheval
 Type: Package
-Title: A psychological evaluation toolkit
+Title: Psychometric Tools for Individual Psychological Evaluations
 Version: 0.1.2
 Authors@R: 
     person(given = "W. Joel",
@@ -8,29 +8,28 @@ Authors@R:
            role = c("aut", "cre"),
            email = "w.joel.schneider@gmail.com",
            comment = c(ORCID = "0000-0002-8393-5316"))
-Description: Functions useful in psychological evaluations
-    This package accompanies [*Individual Psychometrics*](https://individual-psychometrics.rbind.io/) online textbook.
+Description: Functions for psychometric calculations used in individual
+    psychological evaluations, including standard score conversions,
+    confidence intervals for true scores, composite scores and their
+    covariances, difference score reliability and significance, conditional
+    means and covariances, W score and relative proficiency index
+    conversions, and estimated stability coefficients. The package
+    accompanies the 'Individual Psychometrics' online textbook
+    <https://individual-psychometrics.rbind.io/>.
 License: CC0
 Encoding: UTF-8
-LazyData: true
 URL: https://github.com/wjschne/psycheval, https://wjschne.github.io/psycheval/
 BugReports: https://github.com/wjschne/psycheval/issues
 Roxygen: list(markdown = TRUE)
 Depends: 
     R (>= 4.1.0)
 Imports: 
-    lifecycle,
     stats,
     scales,
-    S7
+    S7,
+    utils
 Suggests: 
-    readr,
-    tibble,
-    dplyr,
-    tidyr,
-    ggplot2,
+    shiny,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
-Remotes: 
-    https://github.com/wjschne/psycheval
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1

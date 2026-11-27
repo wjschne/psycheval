@@ -6,8 +6,8 @@
 \usage{
 x2standard(
   x,
-  mu_x = mean(x, na.rm = TRUE),
-  sigma_x = stats::sd(x, na.rm = TRUE),
+  mu_x = NULL,
+  sigma_x = NULL,
   mu_new = 100,
   sigma_new = 15,
   digits = ifelse(sigma_new == 1, 2, 0),
@@ -16,27 +16,35 @@ x2standard(
 )
 }
 \arguments{
-\item{x}{a numeric vector}
+\item{x}{a numeric vector or a \link{standard_score} object}
 
-\item{mu_x}{mean of current scores}
+\item{mu_x}{mean of current scores. If \code{NULL}, the sample mean of \code{x} is
+used (or the \code{mu} property if \code{x} is a \link{standard_score}).}
 
-\item{sigma_x}{standard deviation of current scores}
+\item{sigma_x}{standard deviation of current scores. If \code{NULL}, the sample
+standard deviation of \code{x} is used (or the \code{sigma} property if \code{x} is a
+\link{standard_score}).}
 
 \item{mu_new}{mean of new scores}
 
 \item{sigma_new}{standard deviation of new scores}
 
-\item{digits}{rounding digits}
+\item{digits}{number of decimal digits used when displaying confidence
+intervals (defaults to 2 for z-scores and 0 otherwise)}
 
-\item{rxx}{reliability coefficient}
+\item{rxx}{reliability coefficient. If \code{x} is a \link{standard_score} and \code{rxx}
+is not supplied, the \code{rxx} property of \code{x} is used.}
 
-\item{ci_level}{confidence interval percentage}
+\item{ci_level}{confidence level (between 0 and 1). If \code{x} is a
+\link{standard_score} and \code{ci_level} is not supplied, the \code{ci_level} property
+of \code{x} is used.}
 }
 \value{
-numeric vector
+a \link{standard_score} object
 }
 \description{
-Convert x to a standard score
+Linearly rescales scores to a new mean and standard deviation and returns
+them as a \link{standard_score} object.
 }
 \examples{
 x2standard(13, mu_x = 10, sigma_x = 3)

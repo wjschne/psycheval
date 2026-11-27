@@ -4,9 +4,9 @@
 \name{psycheval-package}
 \alias{psycheval}
 \alias{psycheval-package}
-\title{psycheval: A psychological evaluation toolkit}
+\title{psycheval: Psychometric Tools for Individual Psychological Evaluations}
 \description{
-Functions useful in psychological evaluations This package accompanies [*Individual Psychometrics*](https://individual-psychometrics.rbind.io/) online textbook.
+Functions for psychometric calculations used in individual psychological evaluations, including standard score conversions, confidence intervals for true scores, composite scores and their covariances, difference score reliability and significance, conditional means and covariances, W score and relative proficiency index conversions, and estimated stability coefficients. The package accompanies the 'Individual Psychometrics' online textbook \url{https://individual-psychometrics.rbind.io/}.
 }
 \seealso{
 Useful links:

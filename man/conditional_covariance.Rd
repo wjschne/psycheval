@@ -2,7 +2,7 @@
 % Please edit documentation in R/main.R
 \name{conditional_covariance}
 \alias{conditional_covariance}
-\title{Conditional Covariance}
+\title{Conditional means and covariances}
 \usage{
 conditional_covariance(x, sigma, mu = 0)
 }
@@ -17,16 +17,20 @@ conditional_covariance(x, sigma, mu = 0)
 list of conditional means and a covariance matrix
 \itemize{
 \item \code{mu_conditional} - The means of the outcome variables conditioned on the values of the predictors in vector x.
-\item \code{mu_sigma} - The covariance matrix of the outcome variables conditioned on the values of the predictors in vector x.
+\item \code{sigma_conditional} - The covariance matrix of the outcome variables conditioned on the values of the predictors in vector x.
 \item \code{descriptives_conditional} - A data frame of means and standard deviations of the outcome variables conditioned on the values of the predictors in vector x.
 \item \code{x} - The predictor scores from the x parameter
 \item \code{sigma} - The unconditional covariance matrix from the sigma parameter
-\item \code{mu} - Anamed vector of unconditional means
-\item \code{beta} - Regression Coefficients for finding mu_conditional
+\item \code{mu} - A named vector of unconditional means
+\item \code{beta} - Regression coefficients for finding mu_conditional
 }
 }
 \description{
-Conditional Covariance
+Computes the means and covariance matrix of outcome variables conditioned on
+observed values of predictor variables, assuming multivariate normality.
+Variables in \code{sigma} that are not named in \code{x} are treated as outcomes.
+Predictors in \code{x} with missing values (\code{NA}) are treated as unobserved and
+become outcomes.
 }
 \examples{
 # Named vector of predictor scores
@@ -50,7 +54,7 @@ sigma <- matrix(
   )
 )
 
-# Conditoinal means and covariance matrix
+# Conditional means and covariance matrix
 conditional_covariance(x = x, sigma = sigma, mu = mu)
 
 }

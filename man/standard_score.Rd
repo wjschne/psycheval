@@ -2,7 +2,7 @@
 % Please edit documentation in R/main.R
 \name{standard_score}
 \alias{standard_score}
-\title{create standard scores}
+\title{Create standard scores}
 \usage{
 standard_score(
   .data = numeric(0),
@@ -14,25 +14,31 @@ standard_score(
 )
 }
 \arguments{
-\item{.data}{obtained score}
+\item{.data}{observed score(s)}
 
 \item{mu}{population mean}
 
 \item{sigma}{population standard deviation}
 
-\item{rxx}{reliability coefficient}
+\item{rxx}{reliability coefficient (between 0 and 1)}
 
-\item{ci_level}{confidence level}
+\item{ci_level}{confidence level (between 0 and 1, exclusive)}
 
-\item{accuracy}{rounding accuracy}
+\item{accuracy}{rounding accuracy used when formatting \code{ci}}
 }
 \description{
-computes confidence intervals, percentiles
+An S7 class for observed standard scores. Computed properties give the
+estimated true score, standard errors, confidence intervals around the
+estimated true score, and percentile ranks.
 }
 \section{Slots}{
 
 \describe{
-\item{\code{estimated_true_score}}{estimated true score}
+\item{\code{estimated_true_score}}{estimated true score
+(regressed toward the mean by \code{rxx})}
+
+\item{\code{estimated_true_score_rescaled}}{estimated true score rescaled to the
+observed score metric (regressed toward the mean by \code{sqrt(rxx)})}
 
 \item{\code{standard_error_of_measurement}}{standard error of measurement}
 
@@ -46,9 +52,11 @@ computes confidence intervals, percentiles
 
 \item{\code{ci_upper_bound}}{upper bound of CI}
 
-\item{\code{ci}}{CI as a range}
+\item{\code{ci}}{CI as a formatted range (character)}
 
-\item{\code{percentile}}{percentile}
+\item{\code{percentile}}{percentile rank expressed as a proportion and formatted
+as character without a leading zero (e.g., \code{".98"}). Extreme values are
+shown with one significant digit (e.g., \code{".001"} or \code{".999"}).}
 }}
 
 \examples{

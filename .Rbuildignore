@@ -4,6 +4,8 @@
 ^docs$
 ^pkgdown$
 ^README\.Rmd$
-mytable.R
+^mytable\.R$
 ^\.github$
 ^\.claude$
+^\.Rhistory$
+^cran-comments\.md$

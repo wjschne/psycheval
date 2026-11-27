@@ -35,7 +35,8 @@ difference_score(
 
 \item{sigma}{population standard deviation of both x and y}
 
-\item{ci}{confidence interval of difference score}
+\item{ci}{confidence level (between 0 and 1) of the confidence interval of
+the true difference score. The interval is always two-sided.}
 
 \item{mu_x}{population mean of x (defaults to mu)}
 
@@ -45,13 +46,32 @@ difference_score(
 
 \item{sigma_y}{population standard deviation of y (defaults to sigma)}
 
-\item{tails}{for significance and prevalence of difference scores}
+\item{tails}{number of tails (1 or 2) for the significance and prevalence
+of the difference score}
 }
 \value{
-list
+A list with the following elements:
+\itemize{
+\item \code{d} - Observed difference (\code{x - y})
+\item \code{d_ci_lb}, \code{d_ci_ub} - Lower and upper bounds of the confidence
+interval around the estimated true difference
+\item \code{d_sig} - p-value of the observed difference under the null
+hypothesis that the true scores of x and y are equal
+\item \code{d_prevalence} - Proportion of the population with a difference
+at least as extreme as \code{d} (relative to the expected difference,
+\code{mu_x - mu_y})
+\item \code{sd_d} - Population standard deviation of observed differences
+\item \code{r_dd} - Reliability of the difference score
+\item \code{x}, \code{y}, \code{r_xx}, \code{r_yy}, \code{r_xy}, \code{mu_x}, \code{mu_y}, \code{sigma_x},
+\code{sigma_y}, \code{tails}, \code{ci} - The input values
+}
 }
 \description{
-Difference score statistics
+Computes the reliability of the difference between two scores, a confidence
+interval for the true difference, the statistical significance of the
+observed difference, and the prevalence of a difference at least as large in
+the population. Assumes bivariate normality and uncorrelated measurement
+errors.
 }
 \examples{
 difference_score(

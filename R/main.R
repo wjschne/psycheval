@@ -1,30 +1,71 @@
 #' Convert x to a standard score
 #'
-#' @param x a numeric vector
-#' @param mu_x mean of current scores
-#' @param sigma_x standard deviation of current scores
+#' Linearly rescales scores to a new mean and standard deviation and returns
+#' them as a [standard_score] object.
+#'
+#' @param x a numeric vector or a [standard_score] object
+#' @param mu_x mean of current scores. If `NULL`, the sample mean of `x` is
+#'   used (or the `mu` property if `x` is a [standard_score]).
+#' @param sigma_x standard deviation of current scores. If `NULL`, the sample
+#'   standard deviation of `x` is used (or the `sigma` property if `x` is a
+#'   [standard_score]).
 #' @param mu_new mean of new scores
 #' @param sigma_new standard deviation of new scores
-#' @param digits rounding digits
-#' @param rxx reliability coefficient
-#' @param ci_level confidence interval percentage
+#' @param digits number of decimal digits used when displaying confidence
+#'   intervals (defaults to 2 for z-scores and 0 otherwise)
+#' @param rxx reliability coefficient. If `x` is a [standard_score] and `rxx`
+#'   is not supplied, the `rxx` property of `x` is used.
+#' @param ci_level confidence level (between 0 and 1). If `x` is a
+#'   [standard_score] and `ci_level` is not supplied, the `ci_level` property
+#'   of `x` is used.
 #'
-#' @return numeric vector
+#' @return a [standard_score] object
 #' @export
 #' @examples
 #' x2standard(13, mu_x = 10, sigma_x = 3)
 #'
 x2standard <- function(
   x,
-  mu_x = mean(x, na.rm = TRUE),
-  sigma_x = stats::sd(x, na.rm = TRUE),
+  mu_x = NULL,
+  sigma_x = NULL,
   mu_new = 100,
   sigma_new = 15,
   digits = ifelse(sigma_new == 1, 2, 0),
   rxx = .95,
   ci_level = .95
 ) {
-  round(sigma_new * (x - mu_x) / sigma_x + mu_new, digits)
+  if (S7::S7_inherits(x, standard_score)) {
+    if (is.null(mu_x)) mu_x <- x@mu
+    if (is.null(sigma_x)) sigma_x <- x@sigma
+    if (missing(rxx) || is.null(rxx)) rxx <- x@rxx
+    if (missing(ci_level) || is.null(ci_level)) ci_level <- x@ci_level
+    x <- c(x)
+  } else {
+    if (is.null(mu_x)) {
+      mu_x <- mean(x, na.rm = TRUE)
+    }
+    if (is.null(sigma_x)) {
+      sigma_x <- stats::sd(x, na.rm = TRUE)
+    }
+    if (is.null(rxx)) {
+      rxx <- .95
+    }
+    if (is.null(ci_level)) {
+      ci_level <- .95
+    }
+  }
+
+  if (is.null(mu_new)) {
+    mu_new <- 100
+  }
+  if (is.null(sigma_new)) {
+    sigma_new <- 15
+  }
+
+  if (is.null(digits)) {
+    digits <- ifelse(sigma_new == 1, 2, 0)
+  }
+
   standard_score(
     sigma_new * (x - mu_x) / sigma_x + mu_new,
     mu = mu_new,
@@ -39,8 +80,10 @@ x2standard <- function(
 #'
 #' @export
 #' @param Sigma Covariance matrix
-#' @param w Weight matrix. Must have the same number of rows as R
-#' @param correlation If TRUE, return correlations instead of covariances
+#' @param w Weight matrix. Must have the same number of rows as `Sigma`
+#' @param correlation If `TRUE`, return correlations instead of covariances
+#' @return A covariance (or correlation) matrix of the weighted composites,
+#'   with one row and column per column of `w`
 #' @examples
 #' # Create variable names
 #' v_names <- c(paste0("A_", 1:3), paste0("B_", 1:3))
@@ -62,14 +105,19 @@ composite_covariance <- function(Sigma, w, correlation = FALSE) {
   if (correlation) stats::cov2cor(Sigma_composite) else Sigma_composite
 }
 
-#' General a multivariate confidence interval for a set of scores
+#' Generate multivariate confidence intervals for a set of scores
 #'
-#' @param x a vector of scores
-#' @param r_xx a vector reliability coefficients
-#' @param mu  a vector means
-#' @param sigma a covariance matrix
-#' @param ci confidence level
-#' @param v_names a vector of names
+#' Computes confidence intervals for true scores using each observed score
+#' alone (univariate) and using all observed scores simultaneously
+#' (multivariate). Assumes multivariate normality and uncorrelated
+#' measurement errors.
+#'
+#' @param x a vector of observed scores
+#' @param r_xx a vector of reliability coefficients
+#' @param mu a vector of population means
+#' @param sigma a covariance matrix of the observed scores
+#' @param ci confidence level (between 0 and 1)
+#' @param v_names a vector of variable names
 #'
 #' @return A data frame with the following columns:
 #' \itemize{
@@ -79,12 +127,15 @@ composite_covariance <- function(Sigma, w, correlation = FALSE) {
 #'   \item `mu_univariate` - Expected true score estimated from the corresponding observed score
 #'   \item `see_univariate` - Standard error of the estimate computed from the corresponding reliability coefficient
 #'   \item `mu_multivariate` - Expected true score estimated from all observed scores
-#'   \item `see_multivariate` - Standard error of the estimate computed from the corresponding reliability coefficient
+#'   \item `see_multivariate` - Standard error of the estimate computed from the conditional covariance of the true scores given all observed scores
 #'   \item `upper_univariate` - upper bound of univariate confidence interval
 #'   \item `lower_univariate` - lower bound of univariate confidence interval
 #'   \item `upper_multivariate` - upper bound of multivariate confidence interval
 #'   \item `lower_multivariate` - lower bound of multivariate confidence interval
 #' }
+#'
+#' The conditional covariance matrix of the true scores is attached as the
+#' attribute `"conditional_covariance"`.
 #'
 #' @export
 #' @examples
@@ -107,22 +158,22 @@ composite_covariance <- function(Sigma, w, correlation = FALSE) {
 #' )
 #'
 #' # Correlation matrix
-#' R <- ("
-#'   index	vci 	vsi 	fri 	wmi 	psi
-#'   vci  	1.00	0.59	0.59	0.53	0.30
-#'   vsi  	0.59	1.00	0.62	0.50	0.36
-#'   fri  	0.59	0.62	1.00	0.53	0.31
-#'   wmi  	0.53	0.50	0.53	1.00	0.36
-#'   psi  	0.30	0.36	0.31	0.36	1.00") |>
-#'   I() |>
-#'   readr::read_tsv(show_col_types = FALSE) |>
-#'   tibble::column_to_rownames("index") |>
-#'   as.matrix()
+#' R <- matrix(
+#'   c(
+#'     1.00, 0.59, 0.59, 0.53, 0.30,
+#'     0.59, 1.00, 0.62, 0.50, 0.36,
+#'     0.59, 0.62, 1.00, 0.53, 0.31,
+#'     0.53, 0.50, 0.53, 1.00, 0.36,
+#'     0.30, 0.36, 0.31, 0.36, 1.00
+#'   ),
+#'   nrow = 5,
+#'   dimnames = list(names(x), names(x))
+#' )
 #'
 #' # Covariance matrix
 #' sigma <- R * 15^2
 #'
-#' # Population means#'
+#' # Population means
 #' mu <- rep(100, 5)
 #'
 #' mci <- multivariate_ci(
@@ -138,26 +189,13 @@ composite_covariance <- function(Sigma, w, correlation = FALSE) {
 #' attr(mci, "conditional_covariance")
 #'
 multivariate_ci <- function(x, r_xx, mu, sigma, ci = .95, v_names = names(x)) {
-  v_observed <- paste0(v_names, "_observed")
-  v_true <- paste0(v_names, "_true")
-  v_all <- c(v_true, v_observed)
   sigma_true <- `diag<-`(sigma, r_xx * diag(sigma))
-  sigma_all <- `dimnames<-`(
-    rbind(
-      cbind(sigma_true, sigma_true),
-      cbind(sigma_true, sigma)
-    ),
-    list(
-      v_all,
-      v_all
-    )
-  )
   mu_univariate <- r_xx * (x - mu) + mu
 
   lower_p <- (1 - ci) / 2
   upper_p <- 1 - lower_p
 
-  mu_conditional <- mu + sigma_true %*% solve(sigma) %*% (x - mu)
+  mu_conditional <- (mu + sigma_true %*% solve(sigma) %*% (x - mu))[, 1]
   sigma_conditional <-
     sigma_true - sigma_true %*% solve(sigma) %*% t(sigma_true)
   see_univariate <- sqrt(diag(sigma) * (r_xx - r_xx^2))
@@ -186,10 +224,14 @@ multivariate_ci <- function(x, r_xx, mu, sigma, ci = .95, v_names = names(x)) {
   return(d)
 }
 
-#' Convert W scores to a probabilities
+#' Convert W scores to probabilities
 #'
-#' @param w person ability in w-score units
-#' @param refw item difficulty in w-score units
+#' Computes the probability that a person with ability `w` correctly answers an
+#' item with difficulty `refw` under the Rasch model scaled in W units (a
+#' 20-point W difference corresponds to odds of 9 to 1).
+#'
+#' @param w person ability in W-score units
+#' @param refw item difficulty in W-score units
 #'
 #' @return numeric vector of probabilities
 #' @export
@@ -233,15 +275,18 @@ w2logit <- function(w, refw = 500) {
 #'
 #' @param x numeric vector of ability scores
 #' @param mu numeric vector of ability scores of reference group
-#' @param scale number vector of scaling factor. The default value (`log(9) / 20`) assumes that x and mu are W scores.
+#' @param scale numeric vector of scaling factors (the number of ability units
+#'   per logit). The default value (`20 / log(9)`) assumes that `x` and `mu`
+#'   are W scores.
 #' @param criterion numeric proficiency criterion (between 0 and 1, exclusive)
-#' @param reverse boolean. If TRUE, the criterion refers to the
+#' @param reverse logical. If `TRUE`, the criterion refers to the
 #' proficiency of the person instead of the proficiency of the peer
-#' group. In other words, the role of the x and mu are reversed.
-#' @param interpretation If TRUE, the rpi's print method will provide an interpretation of
-#' the relative proficiency.
+#' group. In other words, the roles of `x` and `mu` are reversed.
+#' @param interpretation If `TRUE`, the print method provides an
+#'   interpretation of the relative proficiency.
 #'
-#' @return numeric
+#' @return A numeric vector of probabilities with class `rpi` and attributes
+#'   `criterion`, `reverse`, `interpretation`, and `scale`
 #' @export
 #'
 #' @examples
@@ -263,7 +308,7 @@ rpi <- function(
   reverse = FALSE,
   interpretation = FALSE
 ) {
-  if (criterion >= 1 | criterion <= 0) {
+  if (any(criterion >= 1 | criterion <= 0)) {
     stop("criterion must be between 0 and 1, exclusive")
   }
   if (reverse) {
@@ -294,39 +339,50 @@ format.rpi <- function(x, ...) {
     if (attr(x, "reverse")) {
       paste0(
         "When this person has a ",
-        scales::number(attr(x, "criterion"), digits = 2),
+        scales::number(attr(x, "criterion"), accuracy = .01),
         " probability of answering an item correctly, a same-age peer of average ability has a ",
-        scales::number(x, digits = 2),
+        scales::number(unclass(x), accuracy = .01),
         " probability of answering it correctly."
       )
     } else {
       paste0(
         "When a same-age peer of average ability has a ",
-        scales::number(attr(x, "criterion"), digits = 2),
+        scales::number(attr(x, "criterion"), accuracy = .01),
         " probability of answering an item correctly, this person has a ",
-        scales::number(x, digits = 2),
+        scales::number(unclass(x), accuracy = .01),
         " probability of answering it correctly."
       )
     }
   } else {
-    x
+    format(as.vector(x), ...)
   }
 }
 
 #' Print object of class rpi
 #'
 #' @param x object of class rpi
-#' @param ...  addtional parameters
+#' @param ...  additional parameters
 #'
-#' @return character
+#' @return `x`, invisibly
 #' @noRd
 #' @keywords internal
 #' @export
 print.rpi <- function(x, ...) {
-  cat(format(x, ...))
+  if (attr(x, "interpretation")) {
+    cat(format(x, ...), sep = "\n")
+  } else {
+    print(as.vector(x), ...)
+  }
+  invisible(x)
 }
 
-#' Conditional Covariance
+#' Conditional means and covariances
+#'
+#' Computes the means and covariance matrix of outcome variables conditioned on
+#' observed values of predictor variables, assuming multivariate normality.
+#' Variables in `sigma` that are not named in `x` are treated as outcomes.
+#' Predictors in `x` with missing values (`NA`) are treated as unobserved and
+#' become outcomes.
 #'
 #' @param x named numeric vector of predictor scores
 #' @param sigma named covariance matrix of predictor and outcome variables
@@ -335,12 +391,12 @@ print.rpi <- function(x, ...) {
 #' @return list of conditional means and a covariance matrix
 #' \itemize{
 #'   \item `mu_conditional` - The means of the outcome variables conditioned on the values of the predictors in vector x.
-#'   \item `mu_sigma` - The covariance matrix of the outcome variables conditioned on the values of the predictors in vector x.
+#'   \item `sigma_conditional` - The covariance matrix of the outcome variables conditioned on the values of the predictors in vector x.
 #'   \item `descriptives_conditional` - A data frame of means and standard deviations of the outcome variables conditioned on the values of the predictors in vector x.
 #'   \item `x` - The predictor scores from the x parameter
 #'   \item `sigma` - The unconditional covariance matrix from the sigma parameter
-#'   \item `mu` - Anamed vector of unconditional means
-#'   \item `beta` - Regression Coefficients for finding mu_conditional
+#'   \item `mu` - A named vector of unconditional means
+#'   \item `beta` - Regression coefficients for finding mu_conditional
 #' }
 #' @export
 #'
@@ -366,11 +422,11 @@ print.rpi <- function(x, ...) {
 #'   )
 #' )
 #'
-#' # Conditoinal means and covariance matrix
+#' # Conditional means and covariance matrix
 #' conditional_covariance(x = x, sigma = sigma, mu = mu)
 #'
 conditional_covariance <- function(x, sigma, mu = 0) {
-  if (!("matrix" %in% class(sigma))) {
+  if (!is.matrix(sigma)) {
     stop("sigma must be a matrix.")
   }
   if (is.null(names(x))) {
@@ -390,20 +446,23 @@ conditional_covariance <- function(x, sigma, mu = 0) {
   }
 
   v_names <- colnames(sigma)
+
+  if (length(setdiff(names(x), v_names)) > 0) {
+    stop(paste0(
+      "The following variables in x are not in sigma: ",
+      paste(setdiff(names(x), v_names), collapse = ", ")
+    ))
+  }
+
+  x <- x[!is.na(x)]
   x_names <- names(x)
   y_names <- setdiff(v_names, x_names)
-  x_missing <- x_names[is.na(x)]
-  x_names <- setdiff(x_names, x_missing)
 
   if (!length(y_names)) {
     stop("There are no variables in sigma that are not in x.")
   }
-
-  if (length(setdiff(x_names, v_names)) > 0) {
-    stop(paste0(
-      "The following variables in x are not in sigma: ",
-      setdiff(x_names, v_names)
-    ))
+  if (!length(x_names)) {
+    stop("x has no non-missing values.")
   }
 
   if (length(mu) == 1) {
@@ -416,12 +475,10 @@ conditional_covariance <- function(x, sigma, mu = 0) {
     names(mu) <- v_names
   } else if (!setequal(v_names, names(mu))) {
     stop("The names in mu and the column names of sigma are not the same.")
-  } else if (is.null(names(mu))) {
-    names(mu) <- x_names
   }
 
-  sigma_x <- sigma[x_names, x_names]
-  if (!all(eigen(sigma_x)$values > 0)) {
+  sigma_x <- sigma[x_names, x_names, drop = FALSE]
+  if (!all(eigen(sigma_x, symmetric = TRUE, only.values = TRUE)$values > 0)) {
     stop(
       "The covariance matrix of the predictor variables is not positive definite."
     )
@@ -430,9 +487,9 @@ conditional_covariance <- function(x, sigma, mu = 0) {
 
   mu_y <- mu[y_names]
   mu_x <- mu[x_names]
-  sigma_y <- sigma[y_names, y_names]
-  sigma_xy <- sigma[x_names, y_names]
-  sigma_yx <- sigma[y_names, x_names]
+  sigma_y <- sigma[y_names, y_names, drop = FALSE]
+  sigma_xy <- sigma[x_names, y_names, drop = FALSE]
+  sigma_yx <- sigma[y_names, x_names, drop = FALSE]
   beta <- sigma_yx %*% invsigma_x
   mu_y.x <- mu_y + (beta %*% (x - mu_x))[, 1, drop = TRUE]
 
@@ -456,6 +513,12 @@ conditional_covariance <- function(x, sigma, mu = 0) {
 
 #' Difference score statistics
 #'
+#' Computes the reliability of the difference between two scores, a confidence
+#' interval for the true difference, the statistical significance of the
+#' observed difference, and the prevalence of a difference at least as large in
+#' the population. Assumes bivariate normality and uncorrelated measurement
+#' errors.
+#'
 #' @param x first score
 #' @param y second score
 #' @param r_xx reliability of x
@@ -463,13 +526,29 @@ conditional_covariance <- function(x, sigma, mu = 0) {
 #' @param r_xy correlation between x and y
 #' @param mu population mean of both x and y
 #' @param sigma population standard deviation of both x and y
-#' @param ci confidence interval of difference score
-#' @param tails for significance and prevalence of difference scores
+#' @param ci confidence level (between 0 and 1) of the confidence interval of
+#'   the true difference score. The interval is always two-sided.
+#' @param tails number of tails (1 or 2) for the significance and prevalence
+#'   of the difference score
 #' @param mu_x population mean of x (defaults to mu)
 #' @param mu_y population mean of y (defaults to mu)
 #' @param sigma_x population standard deviation of x (defaults to sigma)
 #' @param sigma_y population standard deviation of y (defaults to sigma)
-#' @return list
+#' @return A list with the following elements:
+#' \itemize{
+#'   \item `d` - Observed difference (`x - y`)
+#'   \item `d_ci_lb`, `d_ci_ub` - Lower and upper bounds of the confidence
+#'     interval around the estimated true difference
+#'   \item `d_sig` - p-value of the observed difference under the null
+#'     hypothesis that the true scores of x and y are equal
+#'   \item `d_prevalence` - Proportion of the population with a difference
+#'     at least as extreme as `d` (relative to the expected difference,
+#'     `mu_x - mu_y`)
+#'   \item `sd_d` - Population standard deviation of observed differences
+#'   \item `r_dd` - Reliability of the difference score
+#'   \item `x`, `y`, `r_xx`, `r_yy`, `r_xy`, `mu_x`, `mu_y`, `sigma_x`,
+#'     `sigma_y`, `tails`, `ci` - The input values
+#' }
 #' @export
 #'
 #' @examples
@@ -513,7 +592,7 @@ difference_score <- function(
   r_dd <- var_d_true / var_d
 
   # z-score for confidence interval
-  z <- stats::qnorm(1 - (1 - ci) / tails)
+  z <- stats::qnorm(1 - (1 - ci) / 2)
 
   # estimated true difference score
   d_true <- r_dd * (d - (mu_x - mu_y)) + (mu_x - mu_y)
@@ -531,7 +610,8 @@ difference_score <- function(
   d_sig <- tails * stats::pnorm(-1 * abs(d) / sd_d_if_true_scores_equal)
 
   # Prevalence of difference score
-  d_prevalence <- tails * stats::pnorm(-1 * abs(d) / sd_d)
+  d_prevalence <- tails *
+    stats::pnorm(-1 * abs(d - (mu_x - mu_y)) / sd_d)
 
   # Return list
   list(
@@ -558,15 +638,19 @@ difference_score <- function(
 
 #' Compute composite score
 #'
+#' Computes a standardized weighted composite of subtest scores, rescaled to
+#' the composite's metric.
+#'
 #' @param x Vector of subtest scores
 #' @param R Subtest score correlation matrix
-#' @param mu_x Vector of subtest means
-#' @param sigma_x Vector of subtest standard deviations
+#' @param mu_x Vector of subtest means (or a single mean for all subtests)
+#' @param sigma_x Vector of subtest standard deviations (or a single standard
+#'   deviation for all subtests)
 #' @param mu_composite Composite mean
 #' @param sigma_composite Composite standard deviation
-#' @param w Vector of weights
+#' @param w Vector of weights (defaults to equal weights)
 #'
-#' @return composite score
+#' @return A single composite score
 #' @export
 #'
 #' @examples
@@ -599,10 +683,10 @@ composite_score <- function(
     sigma_x <- rep(sigma_x, k)
   }
   if (length(sigma_x) != length(x)) {
-    stop("x and mu_x must be the same length.")
+    stop("x and sigma_x must be the same length.")
   }
-  if ((nrow(R) != k) | (ncol(R) != k) | !is.matrix(R)) {
-    stop("R must a square matrix with the same size as x.")
+  if (!is.matrix(R) || nrow(R) != k || ncol(R) != k) {
+    stop("R must be a square matrix with the same size as x.")
   }
   if (length(mu_composite) != 1) {
     stop("mu_composite must be a vector of length 1.")
@@ -614,7 +698,7 @@ composite_score <- function(
     w <- rep(1, length(x))
   }
   if (length(w) != length(x)) {
-    stop("w must the the same length as x.")
+    stop("w must be the same length as x.")
   }
 
   sigma_composite *
@@ -623,9 +707,9 @@ composite_score <- function(
     mu_composite
 }
 
-#' Given a true score, what is the probability a true score is below a threshold?
+#' Given an observed score, what is the probability the true score is below a threshold?
 #'
-#' Assumes multivaraiate normality of true and observed scores
+#' Assumes bivariate normality of true and observed scores.
 #'
 #' @param x observed score
 #' @param threshold threshold score
@@ -633,7 +717,7 @@ composite_score <- function(
 #' @param mu population mean (default = 100)
 #' @param sigma population standard deviation (default = 15)
 #'
-#' @return a probability
+#' @return A vector of probabilities
 #' @export
 #'
 #' @examples
@@ -655,7 +739,7 @@ p_true_score_less_than_threshold <- function(
   mu = 100,
   sigma = 15
 ) {
-  if (rxx >= 1 | rxx <= 0) {
+  if (any(rxx >= 1 | rxx <= 0)) {
     stop("rxx must be between 0 and 1, exclusively.")
   }
   # Standard error of the estimate in the prediction of T
@@ -667,24 +751,32 @@ p_true_score_less_than_threshold <- function(
 }
 
 # standard scores ----
-#' create standard scores
+#' Create standard scores
 #'
-#' computes confidence intervals, percentiles
-#' @param .data obtained score
+#' An S7 class for observed standard scores. Computed properties give the
+#' estimated true score, standard errors, confidence intervals around the
+#' estimated true score, and percentile ranks.
+#'
+#' @param .data observed score(s)
 #' @param mu population mean
 #' @param sigma population standard deviation
-#' @param rxx reliability coefficient
-#' @param ci_level confidence level
-#' @param accuracy rounding accuracy
+#' @param rxx reliability coefficient (between 0 and 1)
+#' @param ci_level confidence level (between 0 and 1, exclusive)
+#' @param accuracy rounding accuracy used when formatting `ci`
 #' @slot estimated_true_score estimated true score
+#'   (regressed toward the mean by `rxx`)
+#' @slot estimated_true_score_rescaled estimated true score rescaled to the
+#'   observed score metric (regressed toward the mean by `sqrt(rxx)`)
 #' @slot standard_error_of_measurement standard error of measurement
 #' @slot standard_error_of_estimation standard error of estimation
 #' @slot margin_of_error margin of error
 #' @slot z z-score associated with `ci_level`
 #' @slot ci_lower_bound lower bound of CI
 #' @slot ci_upper_bound upper bound of CI
-#' @slot ci CI as a range
-#' @slot percentile percentile
+#' @slot ci CI as a formatted range (character)
+#' @slot percentile percentile rank expressed as a proportion and formatted
+#'   as character without a leading zero (e.g., `".98"`). Extreme values are
+#'   shown with one significant digit (e.g., `".001"` or `".999"`).
 #' @export
 #' @examples
 #' x <- standard_score(140, rxx = .97)
@@ -696,7 +788,17 @@ standard_score <- S7::new_class(
   parent = class_double,
   name = "standard_score",
   package = "psycheval",
-  properties <- list(
+  validator = function(self) {
+    if (length(self@rxx) != 1 || is.na(self@rxx) || self@rxx < 0 || self@rxx > 1) {
+      "@rxx must be a single value between 0 and 1"
+    } else if (length(self@sigma) != 1 || is.na(self@sigma) || self@sigma <= 0) {
+      "@sigma must be a single positive value"
+    } else if (length(self@ci_level) != 1 || is.na(self@ci_level) ||
+               self@ci_level <= 0 || self@ci_level >= 1) {
+      "@ci_level must be a single value between 0 and 1, exclusive"
+    }
+  },
+  properties = list(
     mu = new_property(class = class_numeric, default = 100L),
     sigma = new_property(class = class_numeric, default = 15),
     rxx = new_property(class = class_numeric, default = .9),
@@ -729,12 +831,12 @@ standard_score <- S7::new_class(
     ci = new_property(getter = function(self) {
       paste0(
         scales::number(self@ci_lower_bound, accuracy = self@accuracy),
-        "\u2014",
+        "\u2013",
         scales::number(self@ci_upper_bound, accuracy = self@accuracy)
       )
     }),
     percentile = new_property(getter = function(self) {
-      p <- pnorm(c(self), self@mu, self@sigma)
+      p <- stats::pnorm(c(self), self@mu, self@sigma)
       p1 <- round(p, 2)
       lower_limit <- 0.95 * 10^(-2)
       upper_limit <- 1 - lower_limit
@@ -754,19 +856,38 @@ standard_score <- S7::new_class(
         ],
         1
       )
-      stringr::str_remove(p1, "^0") |>
-        stringr::str_remove_all(" ")
+      sub("^0", "", as.character(p1))
     })
   )
 )
 
+# Wrapped in local() so that `method<-` does not assign an object named
+# `print` into the package namespace (which would break S3 dispatch for
+# print.rpi).
+local({
+  S7::method(print, standard_score) <- function(x, ...) {
+    print(c(x), ...)
+    invisible(x)
+  }
+})
+
 #' Estimated stability coefficient for IQ
 #'
-#' Uses best fitting model of general ability from Table 3 from Breit, M., Scherrer, V., Tucker-Drob, E. M., & Preckel, F. (2024). The stability of cognitive abilities: A meta-analytic review of longitudinal studies. Psychological Bulletin. https://doi.org/10.1037/bul0000425
-
-#' @param age age at initial testing
-#' @param interval year between tests
-#' @param different_battery_family different battery family (e.g., WAIS and Stanford-Binet). Defaults to `FALSE`, meaning either the same test or test from the same battery family (e.g., WISC and WAIS))
+#' Uses the best-fitting model of general ability from Table 3 of Breit et al.
+#' (2024). Age is centered at 20 years and the retest interval is centered at
+#' 5 years.
+#'
+#' @references Breit, M., Scherrer, V., Tucker-Drob, E. M., & Preckel, F.
+#'   (2024). The stability of cognitive abilities: A meta-analytic review of
+#'   longitudinal studies. *Psychological Bulletin*.
+#'   \doi{10.1037/bul0000425}
+#'
+#' @param age age (in years) at initial testing
+#' @param interval years between tests
+#' @param different_battery_family logical. `TRUE` if the two tests are from
+#'   different battery families (e.g., WAIS and Stanford-Binet). Defaults to
+#'   `FALSE`, meaning either the same test or a test from the same battery
+#'   family (e.g., WISC and WAIS).
 #' @param b0 Horizontal asymptote
 #' @param b1 Age scaling factor
 #' @param b2 Age growth rate
@@ -775,7 +896,7 @@ standard_score <- S7::new_class(
 #' @param b5 Interval growth rate
 #' @param b6 Different battery family effect
 #'
-#' @returns a correlation stability coefficient
+#' @returns A numeric vector of estimated test-retest (stability) correlations
 #' @export
 #'
 #' @examples
@@ -804,3 +925,83 @@ estimated_stability <- function(
     b4 * exp(b5 * interval) +
     b6 * different_battery_family
 }
+
+
+#' Run the Composite IQ shiny app
+#'
+#' Downloads and runs the Composite IQ shiny app from GitHub
+#' (<https://github.com/wjschne/compositeiq>) via [shiny::runGitHub()]. An
+#' internet connection is required.
+#'
+#' The app needs the following packages: shiny, bsicons, reactable, shinyjs,
+#' dplyr, stringr, tibble, readr, bslib, scales, brand.yml, lubridate,
+#' htmltools, purrr, shinyvalidate, tidyr, fresh, unusualprofile, ggplot2,
+#' ggtext, distributional, ggdist, writexl, readxl, ggnormalviolin, and ragg.
+#' If any are missing, the user is asked for permission before they are
+#' installed.
+#'
+#' @param launch.browser run shiny app in default browser
+#' @returns Called for its side effect of running the shiny app. Returns
+#'   `NULL` invisibly if the required packages are not available.
+#' @export
+#'
+#' @examples
+#' if (interactive()) {
+#'   composite_iq_shiny()
+#' }
+composite_iq_shiny <- function(launch.browser = TRUE) {
+  # nocov start
+  pkgs <- c(
+    "shiny",
+    "bsicons",
+    "reactable",
+    "shinyjs",
+    "dplyr",
+    "stringr",
+    "tibble",
+    "readr",
+    "bslib",
+    "scales",
+    "brand.yml",
+    "lubridate",
+    "htmltools",
+    "purrr",
+    "shinyvalidate",
+    "tidyr",
+    "fresh",
+    "unusualprofile",
+    "ggplot2",
+    "ggtext",
+    "distributional",
+    "ggdist",
+    "writexl",
+    "readxl",
+    "ggnormalviolin",
+    "ragg"
+  )
+  installed <- vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)
+  need <- pkgs[!installed]
+
+  if (length(need) > 0) {
+    msg <- paste0(
+      "The following packages are needed to run this app: ",
+      paste(need, collapse = ", "),
+      "."
+    )
+    if (!interactive()) {
+      stop(msg, " Please install them and try again.", call. = FALSE)
+    }
+    response <- utils::askYesNo(paste0(msg, " Install them now?"))
+    if (!isTRUE(response)) {
+      message("Action cancelled.")
+      return(invisible(NULL))
+    }
+    utils::install.packages(need)
+  }
+
+  shiny::runGitHub(
+    repo = "compositeiq",
+    username = "wjschne",
+    launch.browser = launch.browser
+  )
+} # nocov end

@@ -2,20 +2,22 @@
 % Please edit documentation in R/main.R
 \name{w2p}
 \alias{w2p}
-\title{Convert W scores to a probabilities}
+\title{Convert W scores to probabilities}
 \usage{
 w2p(w = 500, refw = 500)
 }
 \arguments{
-\item{w}{person ability in w-score units}
+\item{w}{person ability in W-score units}
 
-\item{refw}{item difficulty in w-score units}
+\item{refw}{item difficulty in W-score units}
 }
 \value{
 numeric vector of probabilities
 }
 \description{
-Convert W scores to a probabilities
+Computes the probability that a person with ability \code{w} correctly answers an
+item with difficulty \code{refw} under the Rasch model scaled in W units (a
+20-point W difference corresponds to odds of 9 to 1).
 }
 \examples{
 w2p(w = 520, refw = 500)

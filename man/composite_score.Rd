@@ -19,21 +19,23 @@ composite_score(
 
 \item{R}{Subtest score correlation matrix}
 
-\item{mu_x}{Vector of subtest means}
+\item{mu_x}{Vector of subtest means (or a single mean for all subtests)}
 
-\item{sigma_x}{Vector of subtest standard deviations}
+\item{sigma_x}{Vector of subtest standard deviations (or a single standard
+deviation for all subtests)}
 
 \item{mu_composite}{Composite mean}
 
 \item{sigma_composite}{Composite standard deviation}
 
-\item{w}{Vector of weights}
+\item{w}{Vector of weights (defaults to equal weights)}
 }
 \value{
-composite score
+A single composite score
 }
 \description{
-Compute composite score
+Computes a standardized weighted composite of subtest scores, rescaled to
+the composite's metric.
 }
 \examples{
 # Subtest scores

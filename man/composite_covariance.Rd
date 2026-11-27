@@ -9,9 +9,13 @@ composite_covariance(Sigma, w, correlation = FALSE)
 \arguments{
 \item{Sigma}{Covariance matrix}
 
-\item{w}{Weight matrix. Must have the same number of rows as R}
+\item{w}{Weight matrix. Must have the same number of rows as \code{Sigma}}
 
-\item{correlation}{If TRUE, return correlations instead of covariances}
+\item{correlation}{If \code{TRUE}, return correlations instead of covariances}
+}
+\value{
+A covariance (or correlation) matrix of the weighted composites,
+with one row and column per column of \code{w}
 }
 \description{
 Computes covariances of composite scores given a covariance matrix and a weight matrix
