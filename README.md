@@ -324,16 +324,6 @@ correctly?
 ``` r
 rpi(x = 520, mu = 500)
 #> [1] 0.9878
-#> attr(,"class")
-#> [1] "rpi"     "numeric"
-#> attr(,"criterion")
-#> [1] 0.9
-#> attr(,"reverse")
-#> [1] FALSE
-#> attr(,"interpretation")
-#> [1] FALSE
-#> attr(,"scale")
-#> [1] 9.102
 ```
 
 Flipping the previous question, when a person with ability of W = 520
@@ -344,16 +334,6 @@ answer the question correctly?
 ``` r
 rpi(x = 520, mu = 500, reverse = TRUE)
 #> [1] 0.5
-#> attr(,"class")
-#> [1] "rpi"     "numeric"
-#> attr(,"criterion")
-#> [1] 0.9
-#> attr(,"reverse")
-#> [1] TRUE
-#> attr(,"interpretation")
-#> [1] FALSE
-#> attr(,"scale")
-#> [1] 9.102
 ```
 
 Criteria other than .9 proficiency are also possible. For example, when
@@ -364,14 +344,4 @@ with ability of W = 520 will answer the question correctly?
 ``` r
 rpi(x = 520, mu = 500, criterion = .25)
 #> [1] 0.75
-#> attr(,"class")
-#> [1] "rpi"     "numeric"
-#> attr(,"criterion")
-#> [1] 0.25
-#> attr(,"reverse")
-#> [1] FALSE
-#> attr(,"interpretation")
-#> [1] FALSE
-#> attr(,"scale")
-#> [1] 9.102
 ```

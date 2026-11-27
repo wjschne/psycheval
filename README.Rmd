@@ -218,6 +218,7 @@ d_ci
 
 Compare the multivariate CI to the univariate CI:
 
+
 ```{r, echo = FALSE, fig.height=7}
 #| label: fig-multivariateci
 #| fig-cap: Multivariate Confidence Intervals
