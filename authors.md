@@ -8,7 +8,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/wjschne/psycheval/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/wjschne/psycheval/blob/v0.1.2/DESCRIPTION)
 
 Schneider W (2026). *psycheval: Psychometric Tools for Individual
 Psychological Evaluations*. R package version 0.1.2,
