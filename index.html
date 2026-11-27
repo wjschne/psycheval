@@ -345,45 +345,15 @@ Multivariate Confidence Intervals
 <p>When a typical same-age peer with an ability of W = 500 has a .90 probability of answering a question correctly, what is the probability that a person with ability of W = 520 will answer the question correctly?</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/rpi.html">rpi</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">520</span>, mu <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.9878</span></span>
-<span><span class="co">#&gt; attr(,"class")</span></span>
-<span><span class="co">#&gt; [1] "rpi"     "numeric"</span></span>
-<span><span class="co">#&gt; attr(,"criterion")</span></span>
-<span><span class="co">#&gt; [1] 0.9</span></span>
-<span><span class="co">#&gt; attr(,"reverse")</span></span>
-<span><span class="co">#&gt; [1] FALSE</span></span>
-<span><span class="co">#&gt; attr(,"interpretation")</span></span>
-<span><span class="co">#&gt; [1] FALSE</span></span>
-<span><span class="co">#&gt; attr(,"scale")</span></span>
-<span><span class="co">#&gt; [1] 9.102</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.9878</span></span></code></pre></div>
 <p>Flipping the previous question, when a person with ability of W = 520 has a .90 probability of answering a question correctly, what is the probability that a typical same-age peer with an ability of W = 500 will answer the question correctly?</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/rpi.html">rpi</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">520</span>, mu <span class="op">=</span> <span class="fl">500</span>, reverse <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.5</span></span>
-<span><span class="co">#&gt; attr(,"class")</span></span>
-<span><span class="co">#&gt; [1] "rpi"     "numeric"</span></span>
-<span><span class="co">#&gt; attr(,"criterion")</span></span>
-<span><span class="co">#&gt; [1] 0.9</span></span>
-<span><span class="co">#&gt; attr(,"reverse")</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span>
-<span><span class="co">#&gt; attr(,"interpretation")</span></span>
-<span><span class="co">#&gt; [1] FALSE</span></span>
-<span><span class="co">#&gt; attr(,"scale")</span></span>
-<span><span class="co">#&gt; [1] 9.102</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.5</span></span></code></pre></div>
 <p>Criteria other than .9 proficiency are also possible. For example, when a typical same-age peer with an ability of W = 500 has a .25 probability of answering a question correctly, what is the probability that a person with ability of W = 520 will answer the question correctly?</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/rpi.html">rpi</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">520</span>, mu <span class="op">=</span> <span class="fl">500</span>, criterion <span class="op">=</span> <span class="fl">.25</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.75</span></span>
-<span><span class="co">#&gt; attr(,"class")</span></span>
-<span><span class="co">#&gt; [1] "rpi"     "numeric"</span></span>
-<span><span class="co">#&gt; attr(,"criterion")</span></span>
-<span><span class="co">#&gt; [1] 0.25</span></span>
-<span><span class="co">#&gt; attr(,"reverse")</span></span>
-<span><span class="co">#&gt; [1] FALSE</span></span>
-<span><span class="co">#&gt; attr(,"interpretation")</span></span>
-<span><span class="co">#&gt; [1] FALSE</span></span>
-<span><span class="co">#&gt; attr(,"scale")</span></span>
-<span><span class="co">#&gt; [1] 9.102</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.75</span></span></code></pre></div>
 </div>
 
   </main><aside class="col-md-3"><div class="links">
