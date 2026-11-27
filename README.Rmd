@@ -163,6 +163,8 @@ composite_score(
 
 # Compute a multivariate confidence interval conditioned on a set of observed scores
 
+In classical test theory, confidence intervals are computed from an observed score and a classical test theory reliability coefficient. The confidence interval based on the standard error of estimation is equivalent to a Bayesian credible interval. This idea can be extended such that the confidence intervals are computed from a set of correlated observed scores. Thus, a score
+
 
 ```{r}
 #| label: multivariateci
@@ -172,30 +174,30 @@ library(dplyr)
 
 # Observed scores
 x_wisc <- c(
-  vci = 130,
-  vsi = 120,
-  fri = 123,
-  wmi = 116,
-  psi = 97
+  VCI = 130,
+  VSI = 120,
+  FRI = 123,
+  WMI = 116,
+  PSI = 85
 )
 
 # Reliability coefficients
 rxx_wisc <- c(
-  vci = .92,
-  vsi = .92,
-  fri = .93,
-  wmi = .92,
-  psi = .88
+  VCI = .92,
+  VSI = .92,
+  FRI = .93,
+  WMI = .92,
+  PSI = .88
 )
 
 # Correlation matrix
 R_wisc <- ("
-  index	vci 	vsi 	fri 	wmi 	psi
-  vci  	1.00	0.59	0.59	0.53	0.30
-  vsi  	0.59	1.00	0.62	0.50	0.36
-  fri  	0.59	0.62	1.00	0.53	0.31
-  wmi  	0.53	0.50	0.53	1.00	0.36
-  psi  	0.30	0.36	0.31	0.36	1.00") |>
+  index	VCI 	VSI 	FRI 	WMI 	PSI
+  VCI  	1.00	0.59	0.59	0.53	0.30
+  VSI  	0.59	1.00	0.62	0.50	0.36
+  FRI  	0.59	0.62	1.00	0.53	0.31
+  WMI  	0.53	0.50	0.53	1.00	0.36
+  PSI  	0.30	0.36	0.31	0.36	1.00") |>
   read_tsv(col_types = cols(
     .default = col_double(),
     index = col_character()
@@ -214,13 +216,14 @@ d_ci <- multivariate_ci(
 d_ci
 ```
 
-Compare the multivariate CI to the univariarte CI:
+Compare the multivariate CI to the univariate CI:
 
 ```{r, echo = FALSE, fig.height=7}
 #| label: fig-multivariateci
 #| fig-cap: Multivariate Confidence Intervals
 #| fig-alt: Comparing Univariate and Multivariate Confidence Intervals
 d_ci |>
+  mutate(variable = factor(variable, levels = c("VCI", "FRI", "VSI", "WMI", "PSI"))) |> 
   tidyr::pivot_longer(-variable:-r_xx) |>
   tidyr::separate(name, c("statistic", "type")) |>
   tidyr::pivot_wider(names_from = statistic, values_from = value) |>
@@ -228,7 +231,7 @@ d_ci |>
     score = toupper(x) |> forcats::fct_inorder(),
     type = stringr::str_to_title(type) |> factor(levels = c("Univariate", "Multivariate"))
   ) |>
-  ggplot(aes(score, mu, color = type)) +
+  ggplot(aes(variable, mu, color = type)) +
   geom_point(aes(y = x), color = "gray20", size = 2.5) +
   geom_text(aes(y = x, label = x), color = "gray30", vjust = -1, size = 16 * .8, size.unit = "pt") +
   geom_pointrange(aes(ymin = lower, ymax = upper), position = position_dodge(1)) +

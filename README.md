@@ -203,6 +203,13 @@ composite_score(
 
 # Compute a multivariate confidence interval conditioned on a set of observed scores
 
+In classical test theory, confidence intervals are computed from an
+observed score and a classical test theory reliability coefficient. The
+confidence interval based on the standard error of estimation is
+equivalent to a Bayesian credible interval. This idea can be extended
+such that the confidence intervals are computed from a set of correlated
+observed scores. Thus, a score
+
 ``` r
 library(readr)
 library(ggplot2)
@@ -218,30 +225,30 @@ library(dplyr)
 
 # Observed scores
 x_wisc <- c(
-  vci = 130,
-  vsi = 120,
-  fri = 123,
-  wmi = 116,
-  psi = 97
+  VCI = 130,
+  VSI = 120,
+  FRI = 123,
+  WMI = 116,
+  PSI = 85
 )
 
 # Reliability coefficients
 rxx_wisc <- c(
-  vci = .92,
-  vsi = .92,
-  fri = .93,
-  wmi = .92,
-  psi = .88
+  VCI = .92,
+  VSI = .92,
+  FRI = .93,
+  WMI = .92,
+  PSI = .88
 )
 
 # Correlation matrix
 R_wisc <- ("
-  index vci     vsi     fri     wmi     psi
-  vci   1.00    0.59    0.59    0.53    0.30
-  vsi   0.59    1.00    0.62    0.50    0.36
-  fri   0.59    0.62    1.00    0.53    0.31
-  wmi   0.53    0.50    0.53    1.00    0.36
-  psi   0.30    0.36    0.31    0.36    1.00") |>
+  index VCI     VSI     FRI     WMI     PSI
+  VCI   1.00    0.59    0.59    0.53    0.30
+  VSI   0.59    1.00    0.62    0.50    0.36
+  FRI   0.59    0.62    1.00    0.53    0.31
+  WMI   0.53    0.50    0.53    1.00    0.36
+  PSI   0.30    0.36    0.31    0.36    1.00") |>
   read_tsv(col_types = cols(
     .default = col_double(),
     index = col_character()
@@ -260,12 +267,12 @@ R_wisc <- ("
 #> Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
 #> generated.
 R_wisc
-#>      vci  vsi  fri  wmi  psi
-#> vci 1.00 0.59 0.59 0.53 0.30
-#> vsi 0.59 1.00 0.62 0.50 0.36
-#> fri 0.59 0.62 1.00 0.53 0.31
-#> wmi 0.53 0.50 0.53 1.00 0.36
-#> psi 0.30 0.36 0.31 0.36 1.00
+#>      VCI  VSI  FRI  WMI  PSI
+#> VCI 1.00 0.59 0.59 0.53 0.30
+#> VSI 0.59 1.00 0.62 0.50 0.36
+#> FRI 0.59 0.62 1.00 0.53 0.31
+#> WMI 0.53 0.50 0.53 1.00 0.36
+#> PSI 0.30 0.36 0.31 0.36 1.00
 
 d_ci <- multivariate_ci(
   x = x_wisc,
@@ -276,31 +283,32 @@ d_ci <- multivariate_ci(
 
 d_ci
 #>     variable   x r_xx mu_univariate see_univariate mu_multivariate
-#> vci      vci 130 0.92        127.60          4.069          127.88
-#> vsi      vsi 120 0.92        118.40          4.069          119.70
-#> fri      fri 123 0.93        121.39          3.827          122.33
-#> wmi      wmi 116 0.92        114.72          4.069          115.95
-#> psi      psi  97 0.88         97.36          4.874           98.86
+#> VCI      VCI 130 0.92         127.6          4.069           127.8
+#> VSI      VSI 120 0.92         118.4          4.069           119.5
+#> FRI      FRI 123 0.93         121.4          3.827           122.3
+#> WMI      WMI 116 0.92         114.7          4.069           115.7
+#> PSI      PSI  85 0.88          86.8          4.874            88.6
 #>     see_multivariate upper_univariate lower_univariate upper_multivariate
-#> vci            3.912            135.6           119.62              135.5
-#> vsi            3.897            126.4           110.42              127.3
-#> fri            3.685            128.9           113.89              129.6
-#> wmi            3.954            122.7           106.74              123.7
-#> psi            4.803            106.9            87.81              108.3
+#> VCI            3.912           135.58           119.62             135.50
+#> VSI            3.897           126.38           110.42             127.11
+#> FRI            3.685           128.89           113.89             129.50
+#> WMI            3.954           122.70           106.74             123.45
+#> PSI            4.803            96.35            77.25              98.02
 #>     lower_multivariate
-#> vci             120.21
-#> vsi             112.07
-#> fri             115.11
-#> wmi             108.20
-#> psi              89.44
+#> VCI             120.17
+#> VSI             111.83
+#> FRI             115.06
+#> WMI             107.95
+#> PSI              79.19
 ```
 
-Compare the multivariate CI to the univariarte CI:
+Compare the multivariate CI to the univariate CI:
 
 <div class="figure">
 
 <img src="man/figures/README-fig-multivariateci-1.png" alt="Comparing Univariate and Multivariate Confidence Intervals" width="100%" />
 <p class="caption">
+
 Multivariate Confidence Intervals
 </p>
 
@@ -316,6 +324,16 @@ correctly?
 ``` r
 rpi(x = 520, mu = 500)
 #> [1] 0.9878
+#> attr(,"class")
+#> [1] "rpi"     "numeric"
+#> attr(,"criterion")
+#> [1] 0.9
+#> attr(,"reverse")
+#> [1] FALSE
+#> attr(,"interpretation")
+#> [1] FALSE
+#> attr(,"scale")
+#> [1] 9.102
 ```
 
 Flipping the previous question, when a person with ability of W = 520
@@ -326,6 +344,16 @@ answer the question correctly?
 ``` r
 rpi(x = 520, mu = 500, reverse = TRUE)
 #> [1] 0.5
+#> attr(,"class")
+#> [1] "rpi"     "numeric"
+#> attr(,"criterion")
+#> [1] 0.9
+#> attr(,"reverse")
+#> [1] TRUE
+#> attr(,"interpretation")
+#> [1] FALSE
+#> attr(,"scale")
+#> [1] 9.102
 ```
 
 Criteria other than .9 proficiency are also possible. For example, when
@@ -336,4 +364,14 @@ with ability of W = 520 will answer the question correctly?
 ``` r
 rpi(x = 520, mu = 500, criterion = .25)
 #> [1] 0.75
+#> attr(,"class")
+#> [1] "rpi"     "numeric"
+#> attr(,"criterion")
+#> [1] 0.25
+#> attr(,"reverse")
+#> [1] FALSE
+#> attr(,"interpretation")
+#> [1] FALSE
+#> attr(,"scale")
+#> [1] 9.102
 ```
