@@ -48,7 +48,12 @@ For a new exported function:
 * **ARG-3.** Reliability coefficients are proportions between 0 and 1, named
   `rxx` (and `ryy` for a second score). The correlation between two scores
   is `rxy`. Decided 2026-12-03 (`r_xx`, `r_yy`, and `r_xy` were deprecated).
-  *Undecided:* the default (see row 5).
+  A reliability has no default when it drives the function's main result
+  (`difference_score()`, `multivariate_ci()`,
+  `p_true_score_less_than_threshold()`). When it affects only secondary
+  results, such as the confidence interval properties of a `standard_score`,
+  it defaults to `.90` (`x2standard()`, `standard_score()`). Decided
+  2026-12-03.
 * **ARG-4.** Confidence levels are proportions between 0 and 1 (`.95`, never
   `95`), named `ci_level`, and confidence intervals are two-sided. Decided
   2026-12-03 (`ci` was deprecated as an argument; `ci` remains the
@@ -205,7 +210,6 @@ exported arguments follows ARG-9.
 | # | Rule | Where | Departure |
 |---|------|-------|-----------|
 | 4 | ARG | `x2standard()` vs `standard_score()` | Rounding is set with `digits` in `x2standard()` and `accuracy` in `standard_score()`. |
-| 5 | ARG-3 | `x2standard()`, `standard_score()`, `difference_score()`, `p_true_score_less_than_threshold()`, `multivariate_ci()` | Default reliability is `.95` in `x2standard()`, `.9` in `standard_score()` and `difference_score()`, and there is none in the other two. |
 | 6 | ARG-1 | `w2p()` vs `logit2w()`, `w2logit()` | `w2p()` defaults its main input (`w = 500`); the other two require theirs. |
 | 7 | ARG-6 | `w2p()`, `logit2w()`, `w2logit()`, `rpi()` | The W scale constant (`20 / log(9)`) is written out four times instead of being defined once. |
 | 8 | CODE-5 | `rpi()`, `p_true_score_less_than_threshold()` | Range-check messages differ: `rpi()` says "exclusive" with no period, and `p_true_score_less_than_threshold()` says "exclusively." |

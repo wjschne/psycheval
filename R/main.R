@@ -13,8 +13,10 @@
 #' @param sigma_new standard deviation of new scores
 #' @param digits number of decimal digits used when displaying confidence
 #'   intervals (defaults to 2 for z-scores and 0 otherwise)
-#' @param rxx reliability coefficient. If `x` is a [standard_score] and `rxx`
-#'   is not supplied, the `rxx` property of `x` is used.
+#' @param rxx reliability coefficient (default .90). It affects only the
+#'   estimated true score and confidence interval properties of the result.
+#'   If `x` is a [standard_score] and `rxx` is not supplied, the `rxx`
+#'   property of `x` is used.
 #' @param ci_level confidence level (between 0 and 1). If `x` is a
 #'   [standard_score] and `ci_level` is not supplied, the `ci_level` property
 #'   of `x` is used.
@@ -31,7 +33,7 @@ x2standard <- function(
   mu_new = 100,
   sigma_new = 15,
   digits = ifelse(sigma_new == 1, 2, 0),
-  rxx = .95,
+  rxx = .90,
   ci_level = .95
 ) {
   if (S7::S7_inherits(x, standard_score)) {
@@ -48,7 +50,7 @@ x2standard <- function(
       sigma_x <- stats::sd(x, na.rm = TRUE)
     }
     if (is.null(rxx)) {
-      rxx <- .95
+      rxx <- .90
     }
     if (is.null(ci_level)) {
       ci_level <- .95
@@ -586,8 +588,8 @@ conditional_covariance <- function(
 #'
 #' @param x first score
 #' @param y second score
-#' @param rxx reliability of x
-#' @param ryy reliability of y
+#' @param rxx reliability of x (required; see Details)
+#' @param ryy reliability of y (required; see Details)
 #' @param rxy correlation between x and y
 #' @param mu population mean of both x and y
 #' @param sigma population standard deviation of both x and y
@@ -601,6 +603,11 @@ conditional_covariance <- function(
 #' @param sigma_y population standard deviation of y (defaults to sigma)
 #' @param r_xx,r_yy,r_xy,ci `r lifecycle::badge("deprecated")` Use `rxx`,
 #'   `ryy`, `rxy`, and `ci_level` instead.
+#' @details
+#' `rxx` and `ryy` have no default, because every result depends on them.
+#' Until psycheval 0.2.0 they defaulted to .90; calls that omit them still
+#' use .90 but give a deprecation warning, and will be an error in a later
+#' release.
 #' @return A list with the following elements:
 #' \itemize{
 #'   \item `d` - Observed difference (`x - y`)
@@ -631,8 +638,8 @@ conditional_covariance <- function(
 difference_score <- function(
   x,
   y,
-  rxx = .90,
-  ryy = .90,
+  rxx,
+  ryy,
   rxy = 0,
   mu = 100,
   sigma = 15,
@@ -647,6 +654,10 @@ difference_score <- function(
   r_xy = deprecated(),
   ci = deprecated()
 ) {
+  # Checked before the deprecated arguments are copied into rxx and ryy
+  rxx_omitted <- missing(rxx) && !lifecycle::is_present(r_xx)
+  ryy_omitted <- missing(ryy) && !lifecycle::is_present(r_yy)
+
   if (lifecycle::is_present(r_xx)) {
     lifecycle::deprecate_warn(
       "0.2.0",
@@ -662,6 +673,15 @@ difference_score <- function(
       "difference_score(ryy)"
     )
     ryy <- r_yy
+  }
+  if (rxx_omitted || ryy_omitted) {
+    lifecycle::deprecate_warn(
+      "0.2.0",
+      I("Calling `difference_score()` without `rxx` and `ryy`"),
+      details = "The default reliability of .90 is used for now; supply both reliabilities explicitly."
+    )
+    if (rxx_omitted) rxx <- .90
+    if (ryy_omitted) ryy <- .90
   }
   if (lifecycle::is_present(r_xy)) {
     lifecycle::deprecate_warn(

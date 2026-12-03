@@ -13,7 +13,7 @@ test_that("difference_score matches a hand calculation", {
 })
 
 test_that("difference_score prevalence is centered on the expected difference", {
-  ds <- difference_score(110, 100, mu_x = 110, mu_y = 100)
+  ds <- difference_score(110, 100, rxx = .9, ryy = .9, mu_x = 110, mu_y = 100)
   expect_equal(ds$d_prevalence, 1)
 })
 
@@ -36,5 +36,15 @@ test_that("difference_score still accepts old argument names with a warning (ARG
   lifecycle::expect_deprecated(
     old <- difference_score(120, 110, rxx = .9, ryy = .8, rxy = .5, ci = .9)
   )
+  expect_equal(old, expected)
+})
+
+test_that("difference_score warns when rxx or ryy is omitted and uses .90", {
+  expected <- difference_score(120, 110, rxx = .9, ryy = .9)
+  lifecycle::expect_deprecated(old <- difference_score(120, 110))
+  expect_equal(old, expected)
+  lifecycle::expect_deprecated(old <- difference_score(120, 110, rxx = .9))
+  expect_equal(old, expected)
+  lifecycle::expect_deprecated(old <- difference_score(120, 110, ryy = .9))
   expect_equal(old, expected)
 })

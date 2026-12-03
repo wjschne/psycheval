@@ -11,7 +11,7 @@ x2standard(
   mu_new = 100,
   sigma_new = 15,
   digits = ifelse(sigma_new == 1, 2, 0),
-  rxx = 0.95,
+  rxx = 0.9,
   ci_level = 0.95
 )
 }
@@ -32,8 +32,10 @@ standard deviation of \code{x} is used (or the \code{sigma} property if \code{x}
 \item{digits}{number of decimal digits used when displaying confidence
 intervals (defaults to 2 for z-scores and 0 otherwise)}
 
-\item{rxx}{reliability coefficient. If \code{x} is a \link{standard_score} and \code{rxx}
-is not supplied, the \code{rxx} property of \code{x} is used.}
+\item{rxx}{reliability coefficient (default .90). It affects only the
+estimated true score and confidence interval properties of the result.
+If \code{x} is a \link{standard_score} and \code{rxx} is not supplied, the \code{rxx}
+property of \code{x} is used.}
 
 \item{ci_level}{confidence level (between 0 and 1). If \code{x} is a
 \link{standard_score} and \code{ci_level} is not supplied, the \code{ci_level} property

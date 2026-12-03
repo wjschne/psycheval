@@ -7,8 +7,8 @@
 difference_score(
   x,
   y,
-  rxx = 0.9,
-  ryy = 0.9,
+  rxx,
+  ryy,
   rxy = 0,
   mu = 100,
   sigma = 15,
@@ -29,9 +29,9 @@ difference_score(
 
 \item{y}{second score}
 
-\item{rxx}{reliability of x}
+\item{rxx}{reliability of x (required; see Details)}
 
-\item{ryy}{reliability of y}
+\item{ryy}{reliability of y (required; see Details)}
 
 \item{rxy}{correlation between x and y}
 
@@ -79,6 +79,12 @@ interval for the true difference, the statistical significance of the
 observed difference, and the prevalence of a difference at least as large in
 the population. Assumes bivariate normality and uncorrelated measurement
 errors.
+}
+\details{
+\code{rxx} and \code{ryy} have no default, because every result depends on them.
+Until psycheval 0.2.0 they defaulted to .90; calls that omit them still
+use .90 but give a deprecation warning, and will be an error in a later
+release.
 }
 \examples{
 difference_score(

@@ -24,3 +24,10 @@ test_that("standard_score validates and computes properties", {
   expect_error(standard_score(100, rxx = 2), "rxx")
   expect_output(print(x), "115")
 })
+
+test_that("x2standard defaults to a reliability of .90", {
+  y <- x2standard(13, mu_x = 10, sigma_x = 3)
+  expect_equal(y@rxx, .90)
+  # estimated true score = .90 * (115 - 100) + 100
+  expect_equal(y@estimated_true_score, 113.5)
+})

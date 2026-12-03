@@ -7,6 +7,8 @@
   * `composite_covariance()`: `Sigma` is now `cov_matrix`.
 * Breaking change: some output names changed to match the new argument names. `multivariate_ci()` returns a `rxx` column (was `r_xx`); `difference_score()` returns `rxx`, `ryy`, `rxy`, and `ci_level` (were `r_xx`, `r_yy`, `r_xy`, and `ci`); `conditional_covariance()` returns `cov_conditional` and `cov_matrix` (were `sigma_conditional` and `sigma`). The `sigma_conditional` column of `descriptives_conditional` (a standard deviation) is unchanged.
 * Error messages in `conditional_covariance()` now refer to `cov_matrix`.
+* `difference_score()` no longer has default reliabilities, because every result depends on them. Calls that omit `rxx` or `ryy` still use .90 but give a deprecation warning.
+* `x2standard()` now defaults to `rxx = .90` (was .95), matching `standard_score()`. This changes the estimated true scores and confidence intervals of results that relied on the default; the converted scores are unchanged.
 
 # psycheval 0.1.2
 
