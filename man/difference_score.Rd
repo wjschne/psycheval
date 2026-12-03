@@ -7,17 +7,21 @@
 difference_score(
   x,
   y,
-  r_xx = 0.9,
-  r_yy = 0.9,
-  r_xy = 0,
+  rxx = 0.9,
+  ryy = 0.9,
+  rxy = 0,
   mu = 100,
   sigma = 15,
-  ci = 0.95,
+  ci_level = 0.95,
   mu_x = mu,
   mu_y = mu,
   sigma_x = sigma,
   sigma_y = sigma,
-  tails = 2
+  tails = 2,
+  r_xx = deprecated(),
+  r_yy = deprecated(),
+  r_xy = deprecated(),
+  ci = deprecated()
 )
 }
 \arguments{
@@ -25,17 +29,17 @@ difference_score(
 
 \item{y}{second score}
 
-\item{r_xx}{reliability of x}
+\item{rxx}{reliability of x}
 
-\item{r_yy}{reliability of y}
+\item{ryy}{reliability of y}
 
-\item{r_xy}{correlation between x and y}
+\item{rxy}{correlation between x and y}
 
 \item{mu}{population mean of both x and y}
 
 \item{sigma}{population standard deviation of both x and y}
 
-\item{ci}{confidence level (between 0 and 1) of the confidence interval of
+\item{ci_level}{confidence level (between 0 and 1) of the confidence interval of
 the true difference score. The interval is always two-sided.}
 
 \item{mu_x}{population mean of x (defaults to mu)}
@@ -48,6 +52,9 @@ the true difference score. The interval is always two-sided.}
 
 \item{tails}{number of tails (1 or 2) for the significance and prevalence
 of the difference score}
+
+\item{r_xx, r_yy, r_xy, ci}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{rxx},
+\code{ryy}, \code{rxy}, and \code{ci_level} instead.}
 }
 \value{
 A list with the following elements:
@@ -62,8 +69,8 @@ at least as extreme as \code{d} (relative to the expected difference,
 \code{mu_x - mu_y})
 \item \code{sd_d} - Population standard deviation of observed differences
 \item \code{r_dd} - Reliability of the difference score
-\item \code{x}, \code{y}, \code{r_xx}, \code{r_yy}, \code{r_xy}, \code{mu_x}, \code{mu_y}, \code{sigma_x},
-\code{sigma_y}, \code{tails}, \code{ci} - The input values
+\item \code{x}, \code{y}, \code{rxx}, \code{ryy}, \code{rxy}, \code{mu_x}, \code{mu_y}, \code{sigma_x},
+\code{sigma_y}, \code{tails}, \code{ci_level} - The input values
 }
 }
 \description{
@@ -77,9 +84,9 @@ errors.
 difference_score(
   x = 120,
   y = 110,
-  r_xx = .95,
-  r_yy = .92,
-  r_xy = .65,
+  rxx = .95,
+  ryy = .92,
+  rxy = .65,
   mu = 100,
   sigma = 15
 )

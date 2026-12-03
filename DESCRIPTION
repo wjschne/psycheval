@@ -24,6 +24,7 @@ Roxygen: list(markdown = TRUE)
 Depends: 
     R (>= 4.1.0)
 Imports: 
+    lifecycle,
     stats,
     scales,
     S7,
@@ -32,4 +33,4 @@ Suggests:
     shiny,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

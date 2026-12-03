@@ -43,14 +43,22 @@ For a new exported function:
   composite, `mu_composite` and `sigma_composite`; for the target metric of a
   conversion, `mu_new` and `sigma_new`. When a function has both, the
   specific arguments default to the shared ones (`mu_x = mu`), as in
-  `difference_score()`.
-* **ARG-3.** Reliability coefficients are proportions between 0 and 1.
-  *Undecided:* the name (`rxx` or `r_xx`) and the default (see rows 1 and 5).
+  `difference_score()`. `sigma` is always a standard deviation, never a
+  matrix (see ARG-5).
+* **ARG-3.** Reliability coefficients are proportions between 0 and 1, named
+  `rxx` (and `ryy` for a second score). The correlation between two scores
+  is `rxy`. Decided 2026-12-03 (`r_xx`, `r_yy`, and `r_xy` were deprecated).
+  *Undecided:* the default (see row 5).
 * **ARG-4.** Confidence levels are proportions between 0 and 1 (`.95`, never
-  `95`), and confidence intervals are two-sided. *Undecided:* the name
-  (`ci_level` or `ci`; see row 2).
-* **ARG-5.** *Undecided:* names for covariance and correlation matrices (see
-  row 3). `R` is a correlation matrix in `composite_score()`.
+  `95`), named `ci_level`, and confidence intervals are two-sided. Decided
+  2026-12-03 (`ci` was deprecated as an argument; `ci` remains the
+  `standard_score` property that holds the formatted interval).
+* **ARG-5.** A covariance matrix is `cov_matrix`, and a correlation matrix is
+  `R` (as in `composite_score()`). Covariance matrices computed inside a
+  function or returned by it use a `cov_` prefix (`cov_conditional`,
+  `cov_composite`). Decided 2026-12-03 (`sigma` in `multivariate_ci()` and
+  `conditional_covariance()` and `Sigma` in `composite_covariance()` were
+  deprecated).
 * **ARG-6.** W-score functions take the reference ability as `refw`
   (default 500) and use the W scale, on which a 20-point difference
   corresponds to odds of 9 to 1 (`20 / log(9)` W units per logit). Functions
@@ -63,9 +71,12 @@ For a new exported function:
   (`conditional_covariance()`), or names are taken from `x` by default
   (`v_names = names(x)` in `multivariate_ci()`).
 * **ARG-9.** Renaming an exported argument keeps the old name working, with a
-  deprecation warning, for at least one release, and gets a NEWS entry. Use
-  `lifecycle::deprecate_warn()` (add `lifecycle` back to Imports the first
-  time this is needed).
+  deprecation warning, for at least one release, and gets a NEWS entry. Add
+  the old name at the end of the signature with a default of
+  `deprecated()`, document it with `` `r lifecycle::badge("deprecated")` ``,
+  and, when `lifecycle::is_present()`, call `lifecycle::deprecate_warn()` and
+  copy its value to the new argument. Test each deprecated argument
+  separately with `lifecycle::expect_deprecated()` (TEST-5).
 
 ## Return values
 
@@ -74,6 +85,8 @@ For a new exported function:
 * **RET-2.** Functions that compute several related statistics for one case
   return a named list that includes the inputs, so the result can be
   reported on its own (`difference_score()`, `conditional_covariance()`).
+  Inputs are stored under the same names as the arguments (`rxx`,
+  `ci_level`, `cov_matrix`).
   Functions that compute the same statistics for several variables return a
   data frame with one row per variable (`multivariate_ci()`). Supporting
   results that do not fit the table go in attributes
@@ -155,7 +168,7 @@ For a new exported function:
   `scales::number()`). S7 is the exception: it is imported whole with
   `@import S7`.
 * **CODE-3.** New dependencies need a reason. Prefer base R. Imports are
-  `stats`, `utils`, `scales`, and `S7`. Packages needed only by
+  `lifecycle`, `stats`, `utils`, `scales`, and `S7`. Packages needed only by
   `composite_iq_shiny()` are checked at run time with `requireNamespace()`
   and installed only after the user agrees. Only `shiny` is listed in
   Suggests.
@@ -191,12 +204,10 @@ exported arguments follows ARG-9.
 
 | # | Rule | Where | Departure |
 |---|------|-------|-----------|
-| 1 | ARG-3 | `x2standard()`, `standard_score()`, `p_true_score_less_than_threshold()` vs `multivariate_ci()`, `difference_score()` | Reliability is `rxx` in the first group and `r_xx` (with `r_yy`) in the second. |
-| 2 | ARG-4 | `x2standard()`, `standard_score()` vs `multivariate_ci()`, `difference_score()` | Confidence level is `ci_level` in the first group and `ci` in the second. |
-| 3 | ARG-2, ARG-5 | `multivariate_ci()`, `conditional_covariance()`, `composite_covariance()` | `sigma` is a covariance matrix in the first two, but a standard deviation everywhere else; `composite_covariance()` calls the covariance matrix `Sigma`. |
 | 4 | ARG | `x2standard()` vs `standard_score()` | Rounding is set with `digits` in `x2standard()` and `accuracy` in `standard_score()`. |
 | 5 | ARG-3 | `x2standard()`, `standard_score()`, `difference_score()`, `p_true_score_less_than_threshold()`, `multivariate_ci()` | Default reliability is `.95` in `x2standard()`, `.9` in `standard_score()` and `difference_score()`, and there is none in the other two. |
 | 6 | ARG-1 | `w2p()` vs `logit2w()`, `w2logit()` | `w2p()` defaults its main input (`w = 500`); the other two require theirs. |
 | 7 | ARG-6 | `w2p()`, `logit2w()`, `w2logit()`, `rpi()` | The W scale constant (`20 / log(9)`) is written out four times instead of being defined once. |
 | 8 | CODE-5 | `rpi()`, `p_true_score_less_than_threshold()` | Range-check messages differ: `rpi()` says "exclusive" with no period, and `p_true_score_less_than_threshold()` says "exclusively." |
 | 9 | RET-3 | `difference_score()`, `conditional_covariance()` | Return unclassed lists with no `print()` method (see the backlog in `dev/priorities.md`). |
+| 10 | ARG-3 | `difference_score()` | The reliability of the difference score is returned as `r_dd`, while reliabilities elsewhere are `rxx` and `ryy` (it would be `rdd`). Renaming it would break code that reads `$r_dd`. |

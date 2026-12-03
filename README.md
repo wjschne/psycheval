@@ -276,13 +276,13 @@ R_wisc
 
 d_ci <- multivariate_ci(
   x = x_wisc,
-  r_xx = rxx_wisc,
+  rxx = rxx_wisc,
   mu = rep(100, 5),
-  sigma = R_wisc * 225
+  cov_matrix = R_wisc * 225
 )
 
 d_ci
-#>     variable   x r_xx mu_univariate see_univariate mu_multivariate
+#>     variable   x  rxx mu_univariate see_univariate mu_multivariate
 #> VCI      VCI 130 0.92         127.6          4.069           127.8
 #> VSI      VSI 120 0.92         118.4          4.069           119.5
 #> FRI      FRI 123 0.93         121.4          3.827           122.3
@@ -308,7 +308,6 @@ Compare the multivariate CI to the univariate CI:
 
 <img src="man/figures/README-fig-multivariateci-1.png" alt="Comparing Univariate and Multivariate Confidence Intervals" width="100%" />
 <p class="caption">
-
 Multivariate Confidence Intervals
 </p>
 

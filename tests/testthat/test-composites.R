@@ -20,8 +20,8 @@ test_that("composite_score", {
 
 test_that("composite_covariance", {
   v_names <- c(paste0("A_", 1:3), paste0("B_", 1:3))
-  Sigma <- matrix(0.6, nrow = 6, ncol = 6, dimnames = list(v_names, v_names))
-  diag(Sigma) <- 1
+  cov_matrix <- matrix(0.6, nrow = 6, ncol = 6, dimnames = list(v_names, v_names))
+  diag(cov_matrix) <- 1
   w <- matrix(0, nrow = 6, ncol = 2, dimnames = list(v_names, c("A", "B")))
   w[1:3, "A"] <- 1
   w[4:6, "B"] <- 1
@@ -32,9 +32,16 @@ test_that("composite_covariance", {
     nrow = 2,
     dimnames = list(c("A", "B"), c("A", "B"))
   )
-  expect_equal(composite_covariance(Sigma, w), expected)
+  expect_equal(composite_covariance(cov_matrix, w), expected)
   expect_equal(
-    composite_covariance(Sigma, w, correlation = TRUE)["A", "B"],
+    composite_covariance(cov_matrix, w, correlation = TRUE)["A", "B"],
     5.4 / 6.6
   )
+})
+
+test_that("composite_covariance still accepts Sigma with a warning (ARG-9)", {
+  cov_matrix <- diag(2)
+  w <- matrix(1, 2, 1)
+  lifecycle::expect_deprecated(old <- composite_covariance(Sigma = cov_matrix, w = w))
+  expect_equal(old, composite_covariance(cov_matrix, w))
 })

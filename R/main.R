@@ -79,9 +79,10 @@ x2standard <- function(
 #' Computes covariances of composite scores given a covariance matrix and a weight matrix
 #'
 #' @export
-#' @param Sigma Covariance matrix
-#' @param w Weight matrix. Must have the same number of rows as `Sigma`
+#' @param cov_matrix Covariance matrix
+#' @param w Weight matrix. Must have the same number of rows as `cov_matrix`
 #' @param correlation If `TRUE`, return correlations instead of covariances
+#' @param Sigma `r lifecycle::badge("deprecated")` Use `cov_matrix` instead.
 #' @return A covariance (or correlation) matrix of the weighted composites,
 #'   with one row and column per column of `w`
 #' @examples
@@ -90,8 +91,8 @@ x2standard <- function(
 #' v_composites <- c("A", "B")
 #'
 #' # Create covariance matrix
-#' Sigma <- matrix(0.6, nrow = 6, ncol = 6, dimnames = list(v_names, v_names))
-#' diag(Sigma) <- 1
+#' cov_matrix <- matrix(0.6, nrow = 6, ncol = 6, dimnames = list(v_names, v_names))
+#' diag(cov_matrix) <- 1
 #'
 #' # Create weight matrix
 #' w <- matrix(0, nrow = 6, ncol = 2, dimnames = list(v_names, v_composites))
@@ -99,10 +100,23 @@ x2standard <- function(
 #' w[v_names[4:6], "B"] <- 1
 #' w
 #' # covariance matrix of weighted sums
-#' composite_covariance(Sigma, w)
-composite_covariance <- function(Sigma, w, correlation = FALSE) {
-  Sigma_composite <- t(w) %*% Sigma %*% w
-  if (correlation) stats::cov2cor(Sigma_composite) else Sigma_composite
+#' composite_covariance(cov_matrix, w)
+composite_covariance <- function(
+  cov_matrix,
+  w,
+  correlation = FALSE,
+  Sigma = deprecated()
+) {
+  if (lifecycle::is_present(Sigma)) {
+    lifecycle::deprecate_warn(
+      "0.2.0",
+      "composite_covariance(Sigma)",
+      "composite_covariance(cov_matrix)"
+    )
+    cov_matrix <- Sigma
+  }
+  cov_composite <- t(w) %*% cov_matrix %*% w
+  if (correlation) stats::cov2cor(cov_composite) else cov_composite
 }
 
 #' Generate multivariate confidence intervals for a set of scores
@@ -113,17 +127,19 @@ composite_covariance <- function(Sigma, w, correlation = FALSE) {
 #' measurement errors.
 #'
 #' @param x a vector of observed scores
-#' @param r_xx a vector of reliability coefficients
+#' @param rxx a vector of reliability coefficients
 #' @param mu a vector of population means
-#' @param sigma a covariance matrix of the observed scores
-#' @param ci confidence level (between 0 and 1)
+#' @param cov_matrix a covariance matrix of the observed scores
+#' @param ci_level confidence level (between 0 and 1)
 #' @param v_names a vector of variable names
+#' @param r_xx,sigma,ci `r lifecycle::badge("deprecated")` Use `rxx`,
+#'   `cov_matrix`, and `ci_level` instead.
 #'
 #' @return A data frame with the following columns:
 #' \itemize{
 #'   \item `variable` - Variable names
 #'   \item `x` - Variable scores
-#'   \item `r_xx` - Reliability coefficients
+#'   \item `rxx` - Reliability coefficients
 #'   \item `mu_univariate` - Expected true score estimated from the corresponding observed score
 #'   \item `see_univariate` - Standard error of the estimate computed from the corresponding reliability coefficient
 #'   \item `mu_multivariate` - Expected true score estimated from all observed scores
@@ -149,7 +165,7 @@ composite_covariance <- function(Sigma, w, correlation = FALSE) {
 #' )
 #'
 #' # Reliability Coefficients
-#' r_xx <- c(
+#' rxx <- c(
 #'   vci = .92,
 #'   vsi = .92,
 #'   fri = .93,
@@ -171,16 +187,16 @@ composite_covariance <- function(Sigma, w, correlation = FALSE) {
 #' )
 #'
 #' # Covariance matrix
-#' sigma <- R * 15^2
+#' cov_matrix <- R * 15^2
 #'
 #' # Population means
 #' mu <- rep(100, 5)
 #'
 #' mci <- multivariate_ci(
 #'   x = x,
-#'   r_xx = r_xx,
+#'   rxx = rxx,
 #'   mu = mu,
-#'   sigma = sigma
+#'   cov_matrix = cov_matrix
 #' )
 #'
 #' mci
@@ -188,23 +204,58 @@ composite_covariance <- function(Sigma, w, correlation = FALSE) {
 #' # Conditional covariance of true score estimates
 #' attr(mci, "conditional_covariance")
 #'
-multivariate_ci <- function(x, r_xx, mu, sigma, ci = .95, v_names = names(x)) {
-  sigma_true <- `diag<-`(sigma, r_xx * diag(sigma))
-  mu_univariate <- r_xx * (x - mu) + mu
+multivariate_ci <- function(
+  x,
+  rxx,
+  mu,
+  cov_matrix,
+  ci_level = .95,
+  v_names = names(x),
+  r_xx = deprecated(),
+  sigma = deprecated(),
+  ci = deprecated()
+) {
+  if (lifecycle::is_present(r_xx)) {
+    lifecycle::deprecate_warn(
+      "0.2.0",
+      "multivariate_ci(r_xx)",
+      "multivariate_ci(rxx)"
+    )
+    rxx <- r_xx
+  }
+  if (lifecycle::is_present(sigma)) {
+    lifecycle::deprecate_warn(
+      "0.2.0",
+      "multivariate_ci(sigma)",
+      "multivariate_ci(cov_matrix)"
+    )
+    cov_matrix <- sigma
+  }
+  if (lifecycle::is_present(ci)) {
+    lifecycle::deprecate_warn(
+      "0.2.0",
+      "multivariate_ci(ci)",
+      "multivariate_ci(ci_level)"
+    )
+    ci_level <- ci
+  }
 
-  lower_p <- (1 - ci) / 2
+  cov_true <- `diag<-`(cov_matrix, rxx * diag(cov_matrix))
+  mu_univariate <- rxx * (x - mu) + mu
+
+  lower_p <- (1 - ci_level) / 2
   upper_p <- 1 - lower_p
 
-  mu_conditional <- (mu + sigma_true %*% solve(sigma) %*% (x - mu))[, 1]
-  sigma_conditional <-
-    sigma_true - sigma_true %*% solve(sigma) %*% t(sigma_true)
-  see_univariate <- sqrt(diag(sigma) * (r_xx - r_xx^2))
-  see_multivariate <- sqrt(diag(sigma_conditional))
+  mu_conditional <- (mu + cov_true %*% solve(cov_matrix) %*% (x - mu))[, 1]
+  cov_conditional <-
+    cov_true - cov_true %*% solve(cov_matrix) %*% t(cov_true)
+  see_univariate <- sqrt(diag(cov_matrix) * (rxx - rxx^2))
+  see_multivariate <- sqrt(diag(cov_conditional))
 
   d <- data.frame(
     variable = v_names,
     x = x,
-    r_xx = r_xx,
+    rxx = rxx,
     mu_univariate = mu_univariate,
     see_univariate = see_univariate,
     mu_multivariate = mu_conditional,
@@ -219,7 +270,7 @@ multivariate_ci <- function(x, r_xx, mu, sigma, ci = .95, v_names = names(x)) {
     lower_multivariate = stats::qnorm(lower_p, mu_conditional, see_multivariate)
   )
 
-  attr(d, "conditional_covariance") <- sigma_conditional
+  attr(d, "conditional_covariance") <- cov_conditional
 
   return(d)
 }
@@ -380,21 +431,22 @@ print.rpi <- function(x, ...) {
 #'
 #' Computes the means and covariance matrix of outcome variables conditioned on
 #' observed values of predictor variables, assuming multivariate normality.
-#' Variables in `sigma` that are not named in `x` are treated as outcomes.
+#' Variables in `cov_matrix` that are not named in `x` are treated as outcomes.
 #' Predictors in `x` with missing values (`NA`) are treated as unobserved and
 #' become outcomes.
 #'
 #' @param x named numeric vector of predictor scores
-#' @param sigma named covariance matrix of predictor and outcome variables
+#' @param cov_matrix named covariance matrix of predictor and outcome variables
 #' @param mu a single numeric mean for all variables or a named vector of means of predictor and outcome variables
+#' @param sigma `r lifecycle::badge("deprecated")` Use `cov_matrix` instead.
 #'
 #' @return list of conditional means and a covariance matrix
 #' \itemize{
 #'   \item `mu_conditional` - The means of the outcome variables conditioned on the values of the predictors in vector x.
-#'   \item `sigma_conditional` - The covariance matrix of the outcome variables conditioned on the values of the predictors in vector x.
+#'   \item `cov_conditional` - The covariance matrix of the outcome variables conditioned on the values of the predictors in vector x.
 #'   \item `descriptives_conditional` - A data frame of means and standard deviations of the outcome variables conditioned on the values of the predictors in vector x.
 #'   \item `x` - The predictor scores from the x parameter
-#'   \item `sigma` - The unconditional covariance matrix from the sigma parameter
+#'   \item `cov_matrix` - The unconditional covariance matrix from the cov_matrix parameter
 #'   \item `mu` - A named vector of unconditional means
 #'   \item `beta` - Regression coefficients for finding mu_conditional
 #' }
@@ -408,7 +460,7 @@ print.rpi <- function(x, ...) {
 #' mu <- c(A = 0, B = 0, C = 0)
 #'
 #' # Unconditional covariance matrix with row and column names
-#' sigma <- matrix(
+#' cov_matrix <- matrix(
 #'   c(
 #'     1, .5, .5,
 #'     .5, 1, .5,
@@ -423,33 +475,46 @@ print.rpi <- function(x, ...) {
 #' )
 #'
 #' # Conditional means and covariance matrix
-#' conditional_covariance(x = x, sigma = sigma, mu = mu)
+#' conditional_covariance(x = x, cov_matrix = cov_matrix, mu = mu)
 #'
-conditional_covariance <- function(x, sigma, mu = 0) {
-  if (!is.matrix(sigma)) {
-    stop("sigma must be a matrix.")
+conditional_covariance <- function(
+  x,
+  cov_matrix,
+  mu = 0,
+  sigma = deprecated()
+) {
+  if (lifecycle::is_present(sigma)) {
+    lifecycle::deprecate_warn(
+      "0.2.0",
+      "conditional_covariance(sigma)",
+      "conditional_covariance(cov_matrix)"
+    )
+    cov_matrix <- sigma
+  }
+  if (!is.matrix(cov_matrix)) {
+    stop("cov_matrix must be a matrix.")
   }
   if (is.null(names(x))) {
     stop("x must be a named vector.")
   }
-  if (is.null(colnames(sigma))) {
-    stop("sigma must have column names.")
+  if (is.null(colnames(cov_matrix))) {
+    stop("cov_matrix must have column names.")
   }
-  if (is.null(rownames(sigma))) {
-    stop("sigma must have row names.")
+  if (is.null(rownames(cov_matrix))) {
+    stop("cov_matrix must have row names.")
   }
-  if (!all(rownames(sigma) == colnames(sigma))) {
-    stop("The row and column names for sigma must be identical.")
+  if (!all(rownames(cov_matrix) == colnames(cov_matrix))) {
+    stop("The row and column names for cov_matrix must be identical.")
   }
-  if (!isSymmetric(sigma)) {
-    stop("sigma must be a symmetric square matrix.")
+  if (!isSymmetric(cov_matrix)) {
+    stop("cov_matrix must be a symmetric square matrix.")
   }
 
-  v_names <- colnames(sigma)
+  v_names <- colnames(cov_matrix)
 
   if (length(setdiff(names(x), v_names)) > 0) {
     stop(paste0(
-      "The following variables in x are not in sigma: ",
+      "The following variables in x are not in cov_matrix: ",
       paste(setdiff(names(x), v_names), collapse = ", ")
     ))
   }
@@ -459,7 +524,7 @@ conditional_covariance <- function(x, sigma, mu = 0) {
   y_names <- setdiff(v_names, x_names)
 
   if (!length(y_names)) {
-    stop("There are no variables in sigma that are not in x.")
+    stop("There are no variables in cov_matrix that are not in x.")
   }
   if (!length(x_names)) {
     stop("x has no non-missing values.")
@@ -469,42 +534,42 @@ conditional_covariance <- function(x, sigma, mu = 0) {
     mu <- rep(mu, length(v_names))
     names(mu) <- v_names
   } else if (is.null(names(mu))) {
-    if (ncol(sigma) != length(mu)) {
-      stop("mu and the columns of sigma are of different length.")
+    if (ncol(cov_matrix) != length(mu)) {
+      stop("mu and the columns of cov_matrix are of different length.")
     }
     names(mu) <- v_names
   } else if (!setequal(v_names, names(mu))) {
-    stop("The names in mu and the column names of sigma are not the same.")
+    stop("The names in mu and the column names of cov_matrix are not the same.")
   }
 
-  sigma_x <- sigma[x_names, x_names, drop = FALSE]
-  if (!all(eigen(sigma_x, symmetric = TRUE, only.values = TRUE)$values > 0)) {
+  cov_x <- cov_matrix[x_names, x_names, drop = FALSE]
+  if (!all(eigen(cov_x, symmetric = TRUE, only.values = TRUE)$values > 0)) {
     stop(
       "The covariance matrix of the predictor variables is not positive definite."
     )
   }
-  invsigma_x <- solve(sigma_x)
+  invcov_x <- solve(cov_x)
 
   mu_y <- mu[y_names]
   mu_x <- mu[x_names]
-  sigma_y <- sigma[y_names, y_names, drop = FALSE]
-  sigma_xy <- sigma[x_names, y_names, drop = FALSE]
-  sigma_yx <- sigma[y_names, x_names, drop = FALSE]
-  beta <- sigma_yx %*% invsigma_x
+  cov_y <- cov_matrix[y_names, y_names, drop = FALSE]
+  cov_xy <- cov_matrix[x_names, y_names, drop = FALSE]
+  cov_yx <- cov_matrix[y_names, x_names, drop = FALSE]
+  beta <- cov_yx %*% invcov_x
   mu_y.x <- mu_y + (beta %*% (x - mu_x))[, 1, drop = TRUE]
 
-  sigma_y.x <- sigma_y - beta %*% sigma_xy
+  cov_y.x <- cov_y - beta %*% cov_xy
 
   l <- list(
     mu_conditional = mu_y.x,
-    sigma_conditional = sigma_y.x,
+    cov_conditional = cov_y.x,
     descriptives_conditional = data.frame(
       construct = names(mu_y.x),
       mu_conditional = mu_y.x,
-      sigma_conditional = sqrt(diag(sigma_y.x, names = TRUE))
+      sigma_conditional = sqrt(diag(cov_y.x, names = TRUE))
     ),
     x = x,
-    sigma = sigma,
+    cov_matrix = cov_matrix,
     mu = mu,
     beta = beta
   )
@@ -521,12 +586,12 @@ conditional_covariance <- function(x, sigma, mu = 0) {
 #'
 #' @param x first score
 #' @param y second score
-#' @param r_xx reliability of x
-#' @param r_yy reliability of y
-#' @param r_xy correlation between x and y
+#' @param rxx reliability of x
+#' @param ryy reliability of y
+#' @param rxy correlation between x and y
 #' @param mu population mean of both x and y
 #' @param sigma population standard deviation of both x and y
-#' @param ci confidence level (between 0 and 1) of the confidence interval of
+#' @param ci_level confidence level (between 0 and 1) of the confidence interval of
 #'   the true difference score. The interval is always two-sided.
 #' @param tails number of tails (1 or 2) for the significance and prevalence
 #'   of the difference score
@@ -534,6 +599,8 @@ conditional_covariance <- function(x, sigma, mu = 0) {
 #' @param mu_y population mean of y (defaults to mu)
 #' @param sigma_x population standard deviation of x (defaults to sigma)
 #' @param sigma_y population standard deviation of y (defaults to sigma)
+#' @param r_xx,r_yy,r_xy,ci `r lifecycle::badge("deprecated")` Use `rxx`,
+#'   `ryy`, `rxy`, and `ci_level` instead.
 #' @return A list with the following elements:
 #' \itemize{
 #'   \item `d` - Observed difference (`x - y`)
@@ -546,8 +613,8 @@ conditional_covariance <- function(x, sigma, mu = 0) {
 #'     `mu_x - mu_y`)
 #'   \item `sd_d` - Population standard deviation of observed differences
 #'   \item `r_dd` - Reliability of the difference score
-#'   \item `x`, `y`, `r_xx`, `r_yy`, `r_xy`, `mu_x`, `mu_y`, `sigma_x`,
-#'     `sigma_y`, `tails`, `ci` - The input values
+#'   \item `x`, `y`, `rxx`, `ryy`, `rxy`, `mu_x`, `mu_y`, `sigma_x`,
+#'     `sigma_y`, `tails`, `ci_level` - The input values
 #' }
 #' @export
 #'
@@ -555,44 +622,80 @@ conditional_covariance <- function(x, sigma, mu = 0) {
 #' difference_score(
 #'   x = 120,
 #'   y = 110,
-#'   r_xx = .95,
-#'   r_yy = .92,
-#'   r_xy = .65,
+#'   rxx = .95,
+#'   ryy = .92,
+#'   rxy = .65,
 #'   mu = 100,
 #'   sigma = 15
 #' )
 difference_score <- function(
   x,
   y,
-  r_xx = .90,
-  r_yy = .90,
-  r_xy = 0,
+  rxx = .90,
+  ryy = .90,
+  rxy = 0,
   mu = 100,
   sigma = 15,
-  ci = .95,
+  ci_level = .95,
   mu_x = mu,
   mu_y = mu,
   sigma_x = sigma,
   sigma_y = sigma,
-  tails = 2
+  tails = 2,
+  r_xx = deprecated(),
+  r_yy = deprecated(),
+  r_xy = deprecated(),
+  ci = deprecated()
 ) {
+  if (lifecycle::is_present(r_xx)) {
+    lifecycle::deprecate_warn(
+      "0.2.0",
+      "difference_score(r_xx)",
+      "difference_score(rxx)"
+    )
+    rxx <- r_xx
+  }
+  if (lifecycle::is_present(r_yy)) {
+    lifecycle::deprecate_warn(
+      "0.2.0",
+      "difference_score(r_yy)",
+      "difference_score(ryy)"
+    )
+    ryy <- r_yy
+  }
+  if (lifecycle::is_present(r_xy)) {
+    lifecycle::deprecate_warn(
+      "0.2.0",
+      "difference_score(r_xy)",
+      "difference_score(rxy)"
+    )
+    rxy <- r_xy
+  }
+  if (lifecycle::is_present(ci)) {
+    lifecycle::deprecate_warn(
+      "0.2.0",
+      "difference_score(ci)",
+      "difference_score(ci_level)"
+    )
+    ci_level <- ci
+  }
   # Difference score
   d <- x - y
   # variance of difference score
-  var_d <- sigma_x^2 + sigma_y^2 - 2 * r_xy * sigma_x * sigma_y
+  var_d <- sigma_x^2 + sigma_y^2 - 2 * rxy * sigma_x * sigma_y
   # sd of difference score
   sd_d <- sqrt(var_d)
   # variance of true difference score
-  var_d_true <- r_xx *
+  var_d_true <- rxx *
     sigma_x^2 +
-    r_yy * sigma_y^2 -
-    2 * r_xy * sigma_x * sigma_y
+    ryy * sigma_y^2 -
+    2 * rxy * sigma_x * sigma_y
 
   # reliability of difference score
   r_dd <- var_d_true / var_d
 
   # z-score for confidence interval
-  z <- stats::qnorm(1 - (1 - ci) / 2)
+  z <- stats::qnorm(1 - (1 - ci_level) / 2)
 
   # estimated true difference score
   d_true <- r_dd * (d - (mu_x - mu_y)) + (mu_x - mu_y)
@@ -603,7 +706,7 @@ difference_score <- function(
 
   # standard deviation of difference scores if true scores are equal
   sd_d_if_true_scores_equal <- sqrt(
-    (sigma_x^2) * (1 - r_xx) + (sigma_y^2) * (1 - r_yy)
+    (sigma_x^2) * (1 - rxx) + (sigma_y^2) * (1 - ryy)
   )
 
   # significance-value of difference score
@@ -624,15 +727,15 @@ difference_score <- function(
     r_dd = r_dd,
     x = x,
     y = y,
-    r_xx = r_xx,
-    r_yy = r_yy,
-    r_xy = r_xy,
+    rxx = rxx,
+    ryy = ryy,
+    rxy = rxy,
     mu_x = mu_x,
     mu_y = mu_y,
     sigma_x = sigma_x,
     sigma_y = sigma_y,
     tails = tails,
-    ci = ci
+    ci_level = ci_level
   )
 }
 

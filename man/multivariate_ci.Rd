@@ -4,27 +4,40 @@
 \alias{multivariate_ci}
 \title{Generate multivariate confidence intervals for a set of scores}
 \usage{
-multivariate_ci(x, r_xx, mu, sigma, ci = 0.95, v_names = names(x))
+multivariate_ci(
+  x,
+  rxx,
+  mu,
+  cov_matrix,
+  ci_level = 0.95,
+  v_names = names(x),
+  r_xx = deprecated(),
+  sigma = deprecated(),
+  ci = deprecated()
+)
 }
 \arguments{
 \item{x}{a vector of observed scores}
 
-\item{r_xx}{a vector of reliability coefficients}
+\item{rxx}{a vector of reliability coefficients}
 
 \item{mu}{a vector of population means}
 
-\item{sigma}{a covariance matrix of the observed scores}
+\item{cov_matrix}{a covariance matrix of the observed scores}
 
-\item{ci}{confidence level (between 0 and 1)}
+\item{ci_level}{confidence level (between 0 and 1)}
 
 \item{v_names}{a vector of variable names}
+
+\item{r_xx, sigma, ci}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{rxx},
+\code{cov_matrix}, and \code{ci_level} instead.}
 }
 \value{
 A data frame with the following columns:
 \itemize{
 \item \code{variable} - Variable names
 \item \code{x} - Variable scores
-\item \code{r_xx} - Reliability coefficients
+\item \code{rxx} - Reliability coefficients
 \item \code{mu_univariate} - Expected true score estimated from the corresponding observed score
 \item \code{see_univariate} - Standard error of the estimate computed from the corresponding reliability coefficient
 \item \code{mu_multivariate} - Expected true score estimated from all observed scores
@@ -55,7 +68,7 @@ x <- c(
 )
 
 # Reliability Coefficients
-r_xx <- c(
+rxx <- c(
   vci = .92,
   vsi = .92,
   fri = .93,
@@ -77,16 +90,16 @@ R <- matrix(
 )
 
 # Covariance matrix
-sigma <- R * 15^2
+cov_matrix <- R * 15^2
 
 # Population means
 mu <- rep(100, 5)
 
 mci <- multivariate_ci(
   x = x,
-  r_xx = r_xx,
+  rxx = rxx,
   mu = mu,
-  sigma = sigma
+  cov_matrix = cov_matrix
 )
 
 mci

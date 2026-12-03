@@ -4,14 +4,16 @@
 \alias{composite_covariance}
 \title{Computes covariances of composite scores given a covariance matrix and a weight matrix}
 \usage{
-composite_covariance(Sigma, w, correlation = FALSE)
+composite_covariance(cov_matrix, w, correlation = FALSE, Sigma = deprecated())
 }
 \arguments{
-\item{Sigma}{Covariance matrix}
+\item{cov_matrix}{Covariance matrix}
 
-\item{w}{Weight matrix. Must have the same number of rows as \code{Sigma}}
+\item{w}{Weight matrix. Must have the same number of rows as \code{cov_matrix}}
 
 \item{correlation}{If \code{TRUE}, return correlations instead of covariances}
+
+\item{Sigma}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{cov_matrix} instead.}
 }
 \value{
 A covariance (or correlation) matrix of the weighted composites,
@@ -26,8 +28,8 @@ v_names <- c(paste0("A_", 1:3), paste0("B_", 1:3))
 v_composites <- c("A", "B")
 
 # Create covariance matrix
-Sigma <- matrix(0.6, nrow = 6, ncol = 6, dimnames = list(v_names, v_names))
-diag(Sigma) <- 1
+cov_matrix <- matrix(0.6, nrow = 6, ncol = 6, dimnames = list(v_names, v_names))
+diag(cov_matrix) <- 1
 
 # Create weight matrix
 w <- matrix(0, nrow = 6, ncol = 2, dimnames = list(v_names, v_composites))
@@ -35,5 +37,5 @@ w[v_names[1:3], "A"] <- 1
 w[v_names[4:6], "B"] <- 1
 w
 # covariance matrix of weighted sums
-composite_covariance(Sigma, w)
+composite_covariance(cov_matrix, w)
 }

@@ -1,5 +1,5 @@
 test_that("difference_score matches a hand calculation", {
-  ds <- difference_score(x = 120, y = 110, r_xx = .9, r_yy = .9, r_xy = .5)
+  ds <- difference_score(x = 120, y = 110, rxx = .9, ryy = .9, rxy = .5)
   # var(d) = 225 + 225 - 2 * .5 * 225 = 225, so sd_d = 15
   expect_equal(ds$sd_d, 15)
   # true difference variance = .9 * 225 * 2 - 225 = 180, so r_dd = .8
@@ -15,4 +15,26 @@ test_that("difference_score matches a hand calculation", {
 test_that("difference_score prevalence is centered on the expected difference", {
   ds <- difference_score(110, 100, mu_x = 110, mu_y = 100)
   expect_equal(ds$d_prevalence, 1)
+})
+
+test_that("difference_score still accepts old argument names with a warning (ARG-9)", {
+  expected <- difference_score(120, 110, rxx = .9, ryy = .8, rxy = .5, ci_level = .9)
+  expect_equal(expected$ci_level, .9)
+  expect_equal(expected$rxx, .9)
+  lifecycle::expect_deprecated(
+    old <- difference_score(120, 110, r_xx = .9, ryy = .8, rxy = .5, ci_level = .9)
+  )
+  expect_equal(old, expected)
+  lifecycle::expect_deprecated(
+    old <- difference_score(120, 110, rxx = .9, r_yy = .8, rxy = .5, ci_level = .9)
+  )
+  expect_equal(old, expected)
+  lifecycle::expect_deprecated(
+    old <- difference_score(120, 110, rxx = .9, ryy = .8, r_xy = .5, ci_level = .9)
+  )
+  expect_equal(old, expected)
+  lifecycle::expect_deprecated(
+    old <- difference_score(120, 110, rxx = .9, ryy = .8, rxy = .5, ci = .9)
+  )
+  expect_equal(old, expected)
 })

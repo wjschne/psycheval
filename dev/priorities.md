@@ -26,7 +26,9 @@ Last reviewed: 2026-12-03
 
 ## Package quality
 
-- [ ] Decide the "Open inconsistencies" in `dev/CONVENTIONS.md`, starting with the argument names (rows 1–4). Renaming an exported argument is a breaking change, so it needs a deprecation path (TEST-5 and ARG-9).
+- [x] Decide argument names for reliability, confidence level, and covariance matrices (rows 1–3; done 2026-12-03: `rxx`/`ryy`/`rxy`, `ci_level`, `cov_matrix`, with the old names deprecated in 0.2.0)
+- [ ] Decide the remaining "Open inconsistencies" in `dev/CONVENTIONS.md` (rows 4–10). Renaming an exported argument is a breaking change, so it needs a deprecation path (TEST-5 and ARG-9).
+- [ ] Next release is 0.2.0 (the deprecation warnings name that version). Remove the deprecated arguments no earlier than the release after it.
 - [x] Add tests for the exported functions that have none (TEST-2): `composite_covariance()`, `multivariate_ci()`, `w2p()`, `logit2w()`, `w2logit()`, `estimated_stability()` (done 2026-12-03, with hand-checked values per TEST-3; also added hand-checked tests for `difference_score()`, `p_true_score_less_than_threshold()`, and `rpi()`)
 - [x] Split `tests/testthat/test-main.R` into one file per topic (TEST-1) (done 2026-12-03)
 - [ ] Add a `tests/testthat/test-conventions.R` that checks the rules that can be checked automatically (exported functions have tests and examples, shared argument names and defaults), then mark those rules *Checked* in `dev/CONVENTIONS.md`

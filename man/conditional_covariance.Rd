@@ -4,23 +4,25 @@
 \alias{conditional_covariance}
 \title{Conditional means and covariances}
 \usage{
-conditional_covariance(x, sigma, mu = 0)
+conditional_covariance(x, cov_matrix, mu = 0, sigma = deprecated())
 }
 \arguments{
 \item{x}{named numeric vector of predictor scores}
 
-\item{sigma}{named covariance matrix of predictor and outcome variables}
+\item{cov_matrix}{named covariance matrix of predictor and outcome variables}
 
 \item{mu}{a single numeric mean for all variables or a named vector of means of predictor and outcome variables}
+
+\item{sigma}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{cov_matrix} instead.}
 }
 \value{
 list of conditional means and a covariance matrix
 \itemize{
 \item \code{mu_conditional} - The means of the outcome variables conditioned on the values of the predictors in vector x.
-\item \code{sigma_conditional} - The covariance matrix of the outcome variables conditioned on the values of the predictors in vector x.
+\item \code{cov_conditional} - The covariance matrix of the outcome variables conditioned on the values of the predictors in vector x.
 \item \code{descriptives_conditional} - A data frame of means and standard deviations of the outcome variables conditioned on the values of the predictors in vector x.
 \item \code{x} - The predictor scores from the x parameter
-\item \code{sigma} - The unconditional covariance matrix from the sigma parameter
+\item \code{cov_matrix} - The unconditional covariance matrix from the cov_matrix parameter
 \item \code{mu} - A named vector of unconditional means
 \item \code{beta} - Regression coefficients for finding mu_conditional
 }
@@ -28,7 +30,7 @@ list of conditional means and a covariance matrix
 \description{
 Computes the means and covariance matrix of outcome variables conditioned on
 observed values of predictor variables, assuming multivariate normality.
-Variables in \code{sigma} that are not named in \code{x} are treated as outcomes.
+Variables in \code{cov_matrix} that are not named in \code{x} are treated as outcomes.
 Predictors in \code{x} with missing values (\code{NA}) are treated as unobserved and
 become outcomes.
 }
@@ -40,7 +42,7 @@ x <- c(A = 1)
 mu <- c(A = 0, B = 0, C = 0)
 
 # Unconditional covariance matrix with row and column names
-sigma <- matrix(
+cov_matrix <- matrix(
   c(
     1, .5, .5,
     .5, 1, .5,
@@ -55,6 +57,6 @@ sigma <- matrix(
 )
 
 # Conditional means and covariance matrix
-conditional_covariance(x = x, sigma = sigma, mu = mu)
+conditional_covariance(x = x, cov_matrix = cov_matrix, mu = mu)
 
 }

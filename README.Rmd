@@ -208,9 +208,9 @@ R_wisc
 
 d_ci <- multivariate_ci(
   x = x_wisc,
-  r_xx = rxx_wisc,
+  rxx = rxx_wisc,
   mu = rep(100, 5),
-  sigma = R_wisc * 225
+  cov_matrix = R_wisc * 225
 )
 
 d_ci
@@ -225,7 +225,7 @@ Compare the multivariate CI to the univariate CI:
 #| fig-alt: Comparing Univariate and Multivariate Confidence Intervals
 d_ci |>
   mutate(variable = factor(variable, levels = c("VCI", "FRI", "VSI", "WMI", "PSI"))) |> 
-  tidyr::pivot_longer(-variable:-r_xx) |>
+  tidyr::pivot_longer(-variable:-rxx) |>
   tidyr::separate(name, c("statistic", "type")) |>
   tidyr::pivot_wider(names_from = statistic, values_from = value) |>
   mutate(
