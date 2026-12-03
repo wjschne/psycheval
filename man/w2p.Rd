@@ -4,10 +4,12 @@
 \alias{w2p}
 \title{Convert W scores to probabilities}
 \usage{
-w2p(w = 500, refw = 500)
+w2p(w, refw = 500)
 }
 \arguments{
-\item{w}{person ability in W-score units}
+\item{w}{person ability in W-score units (required; until psycheval 0.2.0
+it defaulted to 500, and omitting it still uses 500 with a deprecation
+warning)}
 
 \item{refw}{item difficulty in W-score units}
 }

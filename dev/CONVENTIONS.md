@@ -36,6 +36,8 @@ For a new exported function:
   `y` for a second score). Other main inputs keep their own names: `w` for W
   scores, `logit` for logits, `age` for `estimated_stability()`, `.data` for the
   `standard_score()` constructor.
+  The main input has no default. Decided 2026-12-03 (the `w = 500` default
+  of `w2p()` was deprecated).
 * **ARG-2.** Population parameters are `mu` (mean) and `sigma` (standard
   deviation), defaulting to the standard score metric (`mu = 100`,
   `sigma = 15`) when a default makes sense. Parameters for a specific
@@ -66,7 +68,10 @@ For a new exported function:
   deprecated).
 * **ARG-6.** W-score functions take the reference ability as `refw`
   (default 500) and use the W scale, on which a 20-point difference
-  corresponds to odds of 9 to 1 (`20 / log(9)` W units per logit). Functions
+  corresponds to odds of 9 to 1 (`20 / log(9)` W units per logit). Code uses
+  the internal constant `w_units_per_logit` for this value; the only literal
+  copy is the default of `scale` in `rpi()`, kept so its usage line is
+  readable, and a test checks that the two match. Functions
   that allow other scales take a `scale` argument in ability units per logit
   (as in `rpi()`).
 * **ARG-7.** Probabilities, proportions, and criteria are between 0 and 1.
@@ -213,8 +218,6 @@ exported arguments follows ARG-9.
 
 | # | Rule | Where | Departure |
 |---|------|-------|-----------|
-| 6 | ARG-1 | `w2p()` vs `logit2w()`, `w2logit()` | `w2p()` defaults its main input (`w = 500`); the other two require theirs. |
-| 7 | ARG-6 | `w2p()`, `logit2w()`, `w2logit()`, `rpi()` | The W scale constant (`20 / log(9)`) is written out four times instead of being defined once. |
 | 8 | CODE-5 | `rpi()`, `p_true_score_less_than_threshold()` | Range-check messages differ: `rpi()` says "exclusive" with no period, and `p_true_score_less_than_threshold()` says "exclusively." |
 | 9 | RET-3 | `difference_score()`, `conditional_covariance()` | Return unclassed lists with no `print()` method (see the backlog in `dev/priorities.md`). |
 | 10 | ARG-3 | `difference_score()` | The reliability of the difference score is returned as `r_dd`, while reliabilities elsewhere are `rxx` and `ryy` (it would be `rdd`). Renaming it would break code that reads `$r_dd`. |

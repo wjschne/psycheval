@@ -4,6 +4,13 @@ test_that("w2p uses odds of 9 to 1 per 20 W units", {
   expect_equal(w2p(480, 500), .1)
 })
 
+test_that("w2p warns when w is omitted and uses 500 (ARG-1)", {
+  lifecycle::expect_deprecated(p <- w2p())
+  expect_equal(p, .5)
+  lifecycle::expect_deprecated(p <- w2p(refw = 480))
+  expect_equal(p, .9)
+})
+
 test_that("logit2w and w2logit are inverses", {
   expect_equal(logit2w(log(9)), 520)
   expect_equal(w2logit(520), log(9))
@@ -30,4 +37,9 @@ test_that("rpi prints and formats correctly", {
     print(rpi(500, 500, interpretation = TRUE)),
     "has a 0.90 probability of answering an item correctly, this person has a 0.90"
   )
+})
+
+test_that("the W scale is defined consistently (ARG-6)", {
+  expect_equal(psycheval:::w_units_per_logit, 20 / log(9))
+  expect_equal(eval(formals(rpi)$scale), psycheval:::w_units_per_logit)
 })

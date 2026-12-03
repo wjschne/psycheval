@@ -291,13 +291,20 @@ multivariate_ci <- function(
   return(d)
 }
 
+# W units per logit: on the W scale, a 20-point difference corresponds to
+# odds of 9 to 1 (ARG-6). The default of `scale` in rpi() repeats this value
+# so its usage line stays readable; a test checks that they match.
+w_units_per_logit <- 20 / log(9)
+
 #' Convert W scores to probabilities
 #'
 #' Computes the probability that a person with ability `w` correctly answers an
 #' item with difficulty `refw` under the Rasch model scaled in W units (a
 #' 20-point W difference corresponds to odds of 9 to 1).
 #'
-#' @param w person ability in W-score units
+#' @param w person ability in W-score units (required; until psycheval 0.2.0
+#'   it defaulted to 500, and omitting it still uses 500 with a deprecation
+#'   warning)
 #' @param refw item difficulty in W-score units
 #'
 #' @return numeric vector of probabilities
@@ -305,8 +312,16 @@ multivariate_ci <- function(
 #'
 #' @examples
 #' w2p(w = 520, refw = 500)
-w2p <- function(w = 500, refw = 500) {
-  (1 + exp(-(w - refw) / (20 / log(9))))^-1
+w2p <- function(w, refw = 500) {
+  if (missing(w)) {
+    lifecycle::deprecate_warn(
+      "0.2.0",
+      I("Calling `w2p()` without `w`"),
+      details = "The default of 500 is used for now; supply `w` explicitly."
+    )
+    w <- 500
+  }
+  (1 + exp(-(w - refw) / w_units_per_logit))^-1
 }
 
 #' Convert logits to W scores
@@ -321,7 +336,7 @@ w2p <- function(w = 500, refw = 500) {
 #' logit2w(2)
 #'
 logit2w <- function(logit, refw = 500) {
-  logit * 20 / log(9) + refw
+  logit * w_units_per_logit + refw
 }
 
 #' Convert W scores to logits
@@ -335,7 +350,7 @@ logit2w <- function(logit, refw = 500) {
 #' @examples
 #' w2logit(540)
 w2logit <- function(w, refw = 500) {
-  log(9) * (w - refw) / 20
+  (w - refw) / w_units_per_logit
 }
 
 #' Convert ability (in W scores by default) to relative proficiency index
