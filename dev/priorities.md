@@ -1,0 +1,47 @@
+# psycheval Development Priorities
+
+Working checklist for psycheval development. Check items off (`- [x]`) as they are finished, and add new items under the right section. Keep finished items in place until the next release, then move them to the **Done** section (and to NEWS.md).
+
+Last reviewed: 2026-12-03
+
+## Waiting on CRAN (0.1.2, submitted 2026-11-27)
+
+- [ ] If CRAN asks for changes: fix them, keep the version at 0.1.2 unless CRAN asks otherwise, rerun the release checklist below, and resubmit
+- [ ] After acceptance, recreate the GitHub release with `usethis::use_github_release()` while `HEAD` is still the accepted commit (the first release and its `v0.1.2` tag were deleted on 2026-11-27 because they were made before acceptance). If commits have landed since, create the release by hand and point the tag at the accepted commit.
+- [ ] After acceptance, `usethis::use_dev_version()` (0.1.2.9000) and add a `# psycheval (development version)` heading to NEWS.md
+- [ ] After acceptance, change the README install instructions to `install.packages("psycheval")` (keep the r-universe line for the development version), then re-knit
+- [ ] Commit the pending `.Rbuildignore` change (`^CRAN-SUBMISSION$` and `^dev$`)
+
+## Before the next CRAN release
+
+- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). The table was started 2026-12-03 and none of its rows have been decided yet.
+- [ ] Add a NEWS.md entry for every user-visible change (check `git log` since the last release)
+- [ ] `devtools::document()`, then `devtools::check()` with no errors, warnings, or notes
+- [ ] `devtools::spell_check()` (create `inst/WORDLIST` and add legitimate words)
+- [ ] `urlchecker::url_check()`
+- [ ] Re-knit the README (`README.Rmd` to `README.md`; the pre-commit hook blocks commits when `README.md` is older) and rebuild the pkgdown site
+- [ ] Update `cran-comments.md` and the version in `DESCRIPTION`
+- [ ] `devtools::check_win_devel()` and `rhub::rhub_check()` (Mac, Linux, Windows)
+- [ ] If the defaults in `estimated_stability()` change, check them against Table 3 of Breit et al. (2024) (verified 2026-11-27)
+
+## Package quality
+
+- [ ] Decide the "Open inconsistencies" in `dev/CONVENTIONS.md`, starting with the argument names (rows 1–4). Renaming an exported argument is a breaking change, so it needs a deprecation path (TEST-5 and ARG-9).
+- [ ] Add tests for the exported functions that have none (TEST-2): `composite_covariance()`, `multivariate_ci()`, `w2p()`, `logit2w()`, `w2logit()`, `estimated_stability()`
+- [ ] Split `tests/testthat/test-main.R` into one file per topic (TEST-1)
+- [ ] Add a `tests/testthat/test-conventions.R` that checks the rules that can be checked automatically (exported functions have tests and examples, shared argument names and defaults), then mark those rules *Checked* in `dev/CONVENTIONS.md`
+- [ ] Group the reference index in `_pkgdown.yml` (standard scores, composites, differences, conditional distributions, W scores, stability)
+
+## Backlog
+
+Ideas, in no particular order. Move an item up when it has an owner and a date.
+
+- [ ] Print and format methods for the lists returned by `difference_score()` and `conditional_covariance()`
+- [ ] A vignette that works through a full score report (standard scores, composites, differences, multivariate CIs)
+- [ ] Cross-references from each help page to the relevant chapter of *Individual Psychometrics*
+
+## Done
+
+Move finished items here at each release, and copy them to NEWS.md.
+
+- [x] First CRAN submission: bug fixes, documentation review, `standard_score` S7 class, `estimated_stability()`, `composite_iq_shiny()` (0.1.2, submitted 2026-11-27)

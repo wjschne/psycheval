@@ -1,0 +1,203 @@
+# psycheval Conventions
+
+The rules psycheval follows, so that new functions look and behave like the
+existing ones. Each rule has an ID (e.g., ARG-4) that commits, NEWS
+entries, and reviews can refer to.
+
+**Keeping this document current**
+
+* A change that sets or changes a convention updates this file in the same
+  commit.
+* No rules are *Checked* yet. When `tests/testthat/test-conventions.R` exists,
+  list the rules it enforces here. Prefer adding a check over adding prose.
+* Before each CRAN release, review this file against the code (see
+  `dev/priorities.md`).
+* Known departures from a rule are listed under [Open
+  inconsistencies](#open-inconsistencies) until they are fixed or accepted
+  as exceptions. Rules marked *Undecided* wait on a row in that table.
+
+## New-function checklist
+
+For a new exported function:
+
+- [ ] Arguments follow [ARG](#arguments): main input first, shared names and defaults for population parameters, reliability, and confidence level
+- [ ] Inputs whose invalid values would give a silently wrong answer are checked, with an error message that follows [CODE-5](#code)
+- [ ] Return value follows [RET](#return-values); a new class gets `format()` and `print()` methods
+- [ ] Documentation follows [DOC](#documentation): title, statistical assumptions, ranges and units in `@param`, structure in `@return`, `@references` for published formulas, `@export`, runnable `@examples`
+- [ ] Tests in `tests/testthat/` ([TEST](#tests)), including a hand-checked numeric result
+- [ ] Listed in `_pkgdown.yml` reference section, if one exists
+- [ ] NEWS.md entry under the development version ([NEWS](#news))
+- [ ] `devtools::document()` run, so `NAMESPACE` and `man/` are current
+- [ ] If the function belongs in the README, add it to `README.Rmd` and re-knit ([DOC-5](#documentation))
+
+## Arguments
+
+* **ARG-1.** The main input comes first. Observed scores are named `x` (and
+  `y` for a second score). Other main inputs keep their own names: `w` for W
+  scores, `logit` for logits, `age` for `estimated_stability()`, `.data` for the
+  `standard_score()` constructor.
+* **ARG-2.** Population parameters are `mu` (mean) and `sigma` (standard
+  deviation), defaulting to the standard score metric (`mu = 100`,
+  `sigma = 15`) when a default makes sense. Parameters for a specific
+  variable add a suffix: `mu_x`, `sigma_x`, `mu_y`, `sigma_y`; for a
+  composite, `mu_composite` and `sigma_composite`; for the target metric of a
+  conversion, `mu_new` and `sigma_new`. When a function has both, the
+  specific arguments default to the shared ones (`mu_x = mu`), as in
+  `difference_score()`.
+* **ARG-3.** Reliability coefficients are proportions between 0 and 1.
+  *Undecided:* the name (`rxx` or `r_xx`) and the default (see rows 1 and 5).
+* **ARG-4.** Confidence levels are proportions between 0 and 1 (`.95`, never
+  `95`), and confidence intervals are two-sided. *Undecided:* the name
+  (`ci_level` or `ci`; see row 2).
+* **ARG-5.** *Undecided:* names for covariance and correlation matrices (see
+  row 3). `R` is a correlation matrix in `composite_score()`.
+* **ARG-6.** W-score functions take the reference ability as `refw`
+  (default 500) and use the W scale, on which a 20-point difference
+  corresponds to odds of 9 to 1 (`20 / log(9)` W units per logit). Functions
+  that allow other scales take a `scale` argument in ability units per logit
+  (as in `rpi()`).
+* **ARG-7.** Probabilities, proportions, and criteria are between 0 and 1.
+  Range checks use `any()` so that vector inputs work (`if (any(rxx <= 0 | rxx >= 1))`).
+* **ARG-8.** Functions that match variables across inputs do so by name:
+  `x` and the row and column names of the matrix must agree
+  (`conditional_covariance()`), or names are taken from `x` by default
+  (`v_names = names(x)` in `multivariate_ci()`).
+* **ARG-9.** Renaming an exported argument keeps the old name working, with a
+  deprecation warning, for at least one release, and gets a NEWS entry. Use
+  `lifecycle::deprecate_warn()` (add `lifecycle` back to Imports the first
+  time this is needed).
+
+## Return values
+
+* **RET-1.** Functions that compute one value per score are vectorized over
+  `x` and return a numeric vector of the same length.
+* **RET-2.** Functions that compute several related statistics for one case
+  return a named list that includes the inputs, so the result can be
+  reported on its own (`difference_score()`, `conditional_covariance()`).
+  Functions that compute the same statistics for several variables return a
+  data frame with one row per variable (`multivariate_ci()`). Supporting
+  results that do not fit the table go in attributes
+  (`attr(d, "conditional_covariance")`).
+* **RET-3.** Classed results: a lightweight result that only needs special
+  printing is an S3 class on top of a base type, with its settings in
+  attributes (`rpi`). A score object with computed properties is an S7 class
+  ([S7](#s7-classes)). A new class gets `format()` and `print()` methods.
+* **RET-4.** `print()` methods return `x` invisibly.
+* **RET-5.** Probabilities are returned as proportions, not percentages.
+  Formatted strings that show a proportion drop the leading zero
+  (`".84"`), as in the `percentile` property of `standard_score`.
+
+## S7 classes
+
+* **S7-1.** S7 classes are created with `S7::new_class()` and
+  `package = "psycheval"`, and have a `validator` that checks ranges
+  (reliability between 0 and 1, positive `sigma`, confidence level between 0
+  and 1).
+* **S7-2.** Methods for base generics such as `print` are registered inside
+  `local({ S7::method(print, cls) <- ... })`. At top level, `method<-`
+  assigns an object named `print` into the package namespace, which breaks
+  S3 dispatch for other classes (it broke `print.rpi` until 0.1.2).
+* **S7-3.** `.onLoad()` in `R/zzz.R` calls `S7::methods_register()`. Keep it.
+* **S7-4.** Property getters call functions with `pkg::fun()` (for example,
+  `stats::pnorm()`). `R CMD check` does not look inside getters for
+  undeclared or unqualified functions, so it will not catch a mistake there
+  (an undeclared `stringr` call slipped through before 0.1.2).
+
+## Documentation
+
+* **DOC-1.** All user-facing functions use roxygen2 with Markdown
+  (`Roxygen: list(markdown = TRUE)`). Edit the roxygen comments, then run
+  `devtools::document()`. Never edit `NAMESPACE` or `man/` by hand.
+* **DOC-2.** Each function has a title in sentence case, a description that
+  states the statistical assumptions (for example, multivariate normality and
+  uncorrelated measurement errors), `@param` entries that give ranges and
+  units, a `@return` that describes the structure (list elements and data
+  frame columns in an `\itemize{}`), `@export` (or `@keywords internal`), and
+  `@examples`.
+* **DOC-3.** Examples run with base R and Imports only. Packages in Suggests
+  are used only behind `if (requireNamespace(...))`. Examples that need an
+  interactive session or the internet go inside `if (interactive())`, not
+  `\dontrun{}`.
+* **DOC-4.** A function based on a published formula or table cites it with
+  `@references`, using `\doi{}` for the DOI.
+* **DOC-5.** `README.Rmd` is the source of the README. Edit it, then re-knit
+  with `devtools::build_readme()`. The pre-commit hook refuses commits when
+  `README.md` is older than `README.Rmd`; do not bypass it with
+  `--no-verify`.
+* **DOC-6.** Function names, package names, and arguments are in backticks in
+  prose. Package and software names in DESCRIPTION are in single quotes, and
+  URLs are in angle brackets (CRAN rules).
+* **DOC-7.** New words that the spell checker flags go in `inst/WORDLIST`.
+
+## Tests
+
+* **TEST-1.** Tests use testthat edition 3 and live in `tests/testthat/`,
+  one file per topic (for example, `test-standard-score.R`,
+  `test-w-scores.R`).
+* **TEST-2.** Every exported function has at least one test.
+* **TEST-3.** Numeric results are checked against values worked out by hand
+  or from a published source, with a comment that shows the calculation or
+  cites the source.
+* **TEST-4.** Each input check has an `expect_error()` test that matches its
+  message.
+* **TEST-5.** A bug fix gets a test that fails without the fix. A deprecated
+  argument gets a test that it still works and warns.
+* **TEST-6.** Packages in Suggests are used in tests only behind
+  `testthat::skip_if_not_installed()`.
+
+## Code
+
+* **CODE-1.** Follow the surrounding style: two-space indentation, `<-` for
+  assignment, `snake_case` names, one argument per line when a signature
+  wraps.
+* **CODE-2.** Call functions from Imports and base packages other than
+  `base` with `pkg::fun()` (`stats::qnorm()`, `utils::askYesNo()`,
+  `scales::number()`). S7 is the exception: it is imported whole with
+  `@import S7`.
+* **CODE-3.** New dependencies need a reason. Prefer base R. Imports are
+  `stats`, `utils`, `scales`, and `S7`. Packages needed only by
+  `composite_iq_shiny()` are checked at run time with `requireNamespace()`
+  and installed only after the user agrees. Only `shiny` is listed in
+  Suggests.
+* **CODE-4.** The native pipe (`|>`) and `\(x)` are allowed: the package
+  requires R >= 4.1.
+* **CODE-5.** Error messages are full sentences that end with a period and
+  name the argument (`"rxx must be between 0 and 1, exclusive."`). Use
+  `call. = FALSE` when the call would not help the user.
+* **CODE-6.** Exported functions live in `R/main.R`. Package-level
+  documentation and imports are in `R/psycheval-package.R`, and `.onLoad()`
+  is in `R/zzz.R`.
+* **CODE-7.** Do not commit generated or scratch files (`.Rhistory`,
+  `.Rproj.user`, `mytable.R`, `docs/` output that pkgdown rebuilds in CI).
+  Development notes live in `dev/`, which is in `.Rbuildignore`.
+
+## NEWS
+
+* **NEWS-1.** Every user-visible change gets a bullet under
+  `# psycheval (development version)` in `NEWS.md`: new functions, changed
+  output, changed defaults, renamed arguments, and bug fixes. Internal-only
+  changes may share a single "Internal changes only." bullet.
+* **NEWS-2.** Bullets are short, name the function, and say what changed for
+  the user. Credit outside reporters with a link to the issue.
+* **NEWS-3.** At release, the development heading becomes
+  `# psycheval X.Y.Z` and a new development heading is added after
+  `usethis::use_dev_version()`.
+
+## Open inconsistencies
+
+Departures found in existing code (reviewed 2026-12-03). Decide each one (fix
+it, or accept it and rewrite the rule), then delete the row. Renaming
+exported arguments follows ARG-9.
+
+| # | Rule | Where | Departure |
+|---|------|-------|-----------|
+| 1 | ARG-3 | `x2standard()`, `standard_score()`, `p_true_score_less_than_threshold()` vs `multivariate_ci()`, `difference_score()` | Reliability is `rxx` in the first group and `r_xx` (with `r_yy`) in the second. |
+| 2 | ARG-4 | `x2standard()`, `standard_score()` vs `multivariate_ci()`, `difference_score()` | Confidence level is `ci_level` in the first group and `ci` in the second. |
+| 3 | ARG-2, ARG-5 | `multivariate_ci()`, `conditional_covariance()`, `composite_covariance()` | `sigma` is a covariance matrix in the first two, but a standard deviation everywhere else; `composite_covariance()` calls the covariance matrix `Sigma`. |
+| 4 | ARG | `x2standard()` vs `standard_score()` | Rounding is set with `digits` in `x2standard()` and `accuracy` in `standard_score()`. |
+| 5 | ARG-3 | `x2standard()`, `standard_score()`, `difference_score()`, `p_true_score_less_than_threshold()`, `multivariate_ci()` | Default reliability is `.95` in `x2standard()`, `.9` in `standard_score()` and `difference_score()`, and there is none in the other two. |
+| 6 | ARG-1 | `w2p()` vs `logit2w()`, `w2logit()` | `w2p()` defaults its main input (`w = 500`); the other two require theirs. |
+| 7 | ARG-6 | `w2p()`, `logit2w()`, `w2logit()`, `rpi()` | The W scale constant (`20 / log(9)`) is written out four times instead of being defined once. |
+| 8 | CODE-5 | `rpi()`, `p_true_score_less_than_threshold()` | Range-check messages differ: `rpi()` says "exclusive" with no period, and `p_true_score_less_than_threshold()` says "exclusively." |
+| 9 | RET-3 | `difference_score()`, `conditional_covariance()` | Return unclassed lists with no `print()` method (see the backlog in `dev/priorities.md`). |
+| 10 | TEST-1, TEST-2 | `tests/testthat/test-main.R` | All tests are in one file, and `composite_covariance()`, `multivariate_ci()`, `w2p()`, `logit2w()`, `w2logit()`, and `estimated_stability()` have no tests. |
