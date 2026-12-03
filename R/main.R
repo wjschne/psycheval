@@ -11,8 +11,10 @@
 #'   [standard_score]).
 #' @param mu_new mean of new scores
 #' @param sigma_new standard deviation of new scores
-#' @param digits number of decimal digits used when displaying confidence
-#'   intervals (defaults to 2 for z-scores and 0 otherwise)
+#' @param accuracy rounding accuracy used when formatting the confidence
+#'   interval (the `ci` property), as in [scales::number()]: `1` rounds to
+#'   whole numbers, `.01` to two decimals. Defaults to `.01` for z-scores
+#'   (`sigma_new = 1`) and `1` otherwise.
 #' @param rxx reliability coefficient (default .90). It affects only the
 #'   estimated true score and confidence interval properties of the result.
 #'   If `x` is a [standard_score] and `rxx` is not supplied, the `rxx`
@@ -20,6 +22,8 @@
 #' @param ci_level confidence level (between 0 and 1). If `x` is a
 #'   [standard_score] and `ci_level` is not supplied, the `ci_level` property
 #'   of `x` is used.
+#' @param digits `r lifecycle::badge("deprecated")` Use `accuracy` instead
+#'   (`digits = 2` is `accuracy = .01`).
 #'
 #' @return a [standard_score] object
 #' @export
@@ -32,10 +36,20 @@ x2standard <- function(
   sigma_x = NULL,
   mu_new = 100,
   sigma_new = 15,
-  digits = ifelse(sigma_new == 1, 2, 0),
+  accuracy = ifelse(sigma_new == 1, .01, 1),
   rxx = .90,
-  ci_level = .95
+  ci_level = .95,
+  digits = deprecated()
 ) {
+  if (lifecycle::is_present(digits)) {
+    lifecycle::deprecate_warn(
+      "0.2.0",
+      "x2standard(digits)",
+      "x2standard(accuracy)"
+    )
+    accuracy <- 10^(-digits)
+  }
+
   if (S7::S7_inherits(x, standard_score)) {
     if (is.null(mu_x)) mu_x <- x@mu
     if (is.null(sigma_x)) sigma_x <- x@sigma
@@ -64,8 +78,8 @@ x2standard <- function(
     sigma_new <- 15
   }
 
-  if (is.null(digits)) {
-    digits <- ifelse(sigma_new == 1, 2, 0)
+  if (is.null(accuracy)) {
+    accuracy <- ifelse(sigma_new == 1, .01, 1)
   }
 
   standard_score(
@@ -74,7 +88,7 @@ x2standard <- function(
     sigma = sigma_new,
     rxx = rxx,
     ci_level = ci_level,
-    accuracy = 10^(digits * -1)
+    accuracy = accuracy
   )
 }
 

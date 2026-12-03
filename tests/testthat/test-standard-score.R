@@ -31,3 +31,19 @@ test_that("x2standard defaults to a reliability of .90", {
   # estimated true score = .90 * (115 - 100) + 100
   expect_equal(y@estimated_true_score, 113.5)
 })
+
+test_that("x2standard formats the CI with accuracy", {
+  # z-scores default to two decimals, other metrics to whole numbers
+  expect_equal(x2standard(1, mu_x = 0, sigma_x = 1, sigma_new = 1, mu_new = 0)@accuracy, .01)
+  expect_equal(x2standard(13, mu_x = 10, sigma_x = 3)@accuracy, 1)
+  y <- x2standard(13, mu_x = 10, sigma_x = 3, accuracy = .1)
+  expect_equal(y@accuracy, .1)
+  expect_match(y@ci, "^[0-9]+\\.[0-9]–[0-9]+\\.[0-9]$")
+})
+
+test_that("x2standard still accepts digits with a warning (ARG-9)", {
+  lifecycle::expect_deprecated(
+    old <- x2standard(13, mu_x = 10, sigma_x = 3, digits = 1)
+  )
+  expect_equal(old, x2standard(13, mu_x = 10, sigma_x = 3, accuracy = .1))
+})

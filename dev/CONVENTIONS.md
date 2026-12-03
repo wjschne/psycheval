@@ -82,6 +82,10 @@ For a new exported function:
   and, when `lifecycle::is_present()`, call `lifecycle::deprecate_warn()` and
   copy its value to the new argument. Test each deprecated argument
   separately with `lifecycle::expect_deprecated()` (TEST-5).
+* **ARG-10.** Rounding for display is set with `accuracy`, as in
+  `scales::number()` (`1` for whole numbers, `.01` for two decimals), never
+  with `digits`. Decided 2026-12-03 (`digits` in `x2standard()` was
+  deprecated).
 
 ## Return values
 
@@ -209,7 +213,6 @@ exported arguments follows ARG-9.
 
 | # | Rule | Where | Departure |
 |---|------|-------|-----------|
-| 4 | ARG | `x2standard()` vs `standard_score()` | Rounding is set with `digits` in `x2standard()` and `accuracy` in `standard_score()`. |
 | 6 | ARG-1 | `w2p()` vs `logit2w()`, `w2logit()` | `w2p()` defaults its main input (`w = 500`); the other two require theirs. |
 | 7 | ARG-6 | `w2p()`, `logit2w()`, `w2logit()`, `rpi()` | The W scale constant (`20 / log(9)`) is written out four times instead of being defined once. |
 | 8 | CODE-5 | `rpi()`, `p_true_score_less_than_threshold()` | Range-check messages differ: `rpi()` says "exclusive" with no period, and `p_true_score_less_than_threshold()` says "exclusively." |

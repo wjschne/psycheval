@@ -10,9 +10,10 @@ x2standard(
   sigma_x = NULL,
   mu_new = 100,
   sigma_new = 15,
-  digits = ifelse(sigma_new == 1, 2, 0),
+  accuracy = ifelse(sigma_new == 1, 0.01, 1),
   rxx = 0.9,
-  ci_level = 0.95
+  ci_level = 0.95,
+  digits = deprecated()
 )
 }
 \arguments{
@@ -29,8 +30,10 @@ standard deviation of \code{x} is used (or the \code{sigma} property if \code{x}
 
 \item{sigma_new}{standard deviation of new scores}
 
-\item{digits}{number of decimal digits used when displaying confidence
-intervals (defaults to 2 for z-scores and 0 otherwise)}
+\item{accuracy}{rounding accuracy used when formatting the confidence
+interval (the \code{ci} property), as in \code{\link[scales:number]{scales::number()}}: \code{1} rounds to
+whole numbers, \code{.01} to two decimals. Defaults to \code{.01} for z-scores
+(\code{sigma_new = 1}) and \code{1} otherwise.}
 
 \item{rxx}{reliability coefficient (default .90). It affects only the
 estimated true score and confidence interval properties of the result.
@@ -40,6 +43,9 @@ property of \code{x} is used.}
 \item{ci_level}{confidence level (between 0 and 1). If \code{x} is a
 \link{standard_score} and \code{ci_level} is not supplied, the \code{ci_level} property
 of \code{x} is used.}
+
+\item{digits}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{accuracy} instead
+(\code{digits = 2} is \code{accuracy = .01}).}
 }
 \value{
 a \link{standard_score} object

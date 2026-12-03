@@ -5,6 +5,7 @@
   * `difference_score()`: `r_xx`, `r_yy`, and `r_xy` are now `rxx`, `ryy`, and `rxy`, and `ci` is now `ci_level`.
   * `conditional_covariance()`: `sigma` is now `cov_matrix`.
   * `composite_covariance()`: `Sigma` is now `cov_matrix`.
+  * `x2standard()`: `digits` is now `accuracy` (as in `scales::number()` and the `accuracy` property of `standard_score`), so `digits = 2` becomes `accuracy = .01`. Code that passed `digits` by position (the sixth argument) now sets `accuracy` instead and should be changed.
 * Breaking change: some output names changed to match the new argument names. `multivariate_ci()` returns a `rxx` column (was `r_xx`); `difference_score()` returns `rxx`, `ryy`, `rxy`, and `ci_level` (were `r_xx`, `r_yy`, `r_xy`, and `ci`); `conditional_covariance()` returns `cov_conditional` and `cov_matrix` (were `sigma_conditional` and `sigma`). The `sigma_conditional` column of `descriptives_conditional` (a standard deviation) is unchanged.
 * Error messages in `conditional_covariance()` now refer to `cov_matrix`.
 * `difference_score()` no longer has default reliabilities, because every result depends on them. Calls that omit `rxx` or `ryy` still use .90 but give a deprecation warning.
