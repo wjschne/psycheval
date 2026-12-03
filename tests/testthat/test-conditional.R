@@ -1,11 +1,4 @@
-library(psycheval)
-library(testthat)
-
-test_that("x2standard", {
-  expect_equal(c(x2standard(x = 1, mu_x = 0, sigma_x = 1)), 115)
-})
-
-test_that("conditional_covariance", {
+test_that("conditional_covariance checks its inputs", {
   v_names <- c("x1", "x2", "y1", "y2")
   s <- diag(4)
   dimnames(s) <- list(v_names, v_names)
@@ -37,30 +30,6 @@ test_that("conditional_covariance", {
   expect_error(conditional_covariance(x, s_singular), "The covariance matrix of the predictor variables is not positive definite.")
 })
 
-test_that("composite score", {
-  x <- c(1, 1)
-  R <- diag(2)
-  composite <- composite_score(
-    x = x, R = R, mu_x = 0, sigma_x = 1,
-    mu_composite = 0, sigma_composite = 1
-  )
-  expect_equal(composite, sqrt(2))
-  composite2 <- composite_score(
-    x = x, R = R, mu_x = 0, sigma_x = 1,
-    mu_composite = 0, sigma_composite = 1,
-    w = c(sqrt(3) / 2, .5)
-  )
-  expect_equal(composite2, sqrt(3) / 2 + .5)
-  expect_error(composite_score(x, c(1, 0, 0, 1)), "R must be a square matrix")
-  expect_error(composite_score(x, R, sigma_x = c(1, 1, 1)), "x and sigma_x")
-})
-
-test_that("p_true_score_less_than_threshold", {
-  expect_error(p_true_score_less_than_threshold(0, 1, 0), regexp = "rxx must be between 0 and 1, exclusively.")
-  expect_length(p_true_score_less_than_threshold(c(1, 0), 1, .9, mu = 0, sigma = 1), 2)
-})
-
-
 test_that("conditional_covariance handles missing predictors", {
   s <- matrix(.5, 3, 3, dimnames = list(c("A", "B", "C"), c("A", "B", "C")))
   diag(s) <- 1
@@ -72,32 +41,44 @@ test_that("conditional_covariance handles missing predictors", {
   expect_equal(dimnames(one_y$sigma_conditional), list("C", "C"))
 })
 
-test_that("rpi prints and formats correctly", {
-  expect_equal(c(unclass(rpi(500, 500, criterion = .9))), .9)
-  expect_output(print(rpi(540, 500)), "0.998")
-  expect_output(
-    print(rpi(500, 500, interpretation = TRUE)),
-    "has a 0.90 probability of answering an item correctly, this person has a 0.90"
+test_that("multivariate_ci equals the univariate CI for uncorrelated scores", {
+  x <- c(a = 130, b = 85)
+  r_xx <- c(a = .9, b = .8)
+  sigma <- diag(c(15, 15)^2)
+  dimnames(sigma) <- list(names(x), names(x))
+  d <- multivariate_ci(x, r_xx = r_xx, mu = c(100, 100), sigma = sigma)
+  # estimated true score: rxx * (x - mu) + mu
+  expect_equal(d$mu_univariate, c(127, 88), ignore_attr = TRUE)
+  # SEE = sigma * sqrt(rxx * (1 - rxx)): 15 * .3 = 4.5 and 15 * .4 = 6
+  expect_equal(d$see_univariate, c(4.5, 6), ignore_attr = TRUE)
+  expect_equal(d$mu_multivariate, d$mu_univariate, ignore_attr = TRUE)
+  expect_equal(d$see_multivariate, d$see_univariate, ignore_attr = TRUE)
+  expect_equal(
+    d$upper_univariate,
+    c(127, 88) + stats::qnorm(.975) * c(4.5, 6),
+    ignore_attr = TRUE
   )
-  expect_length(rpi(c(540, 520), 500, criterion = c(.9, .8)), 2)
+  expect_equal(d$variable, c("a", "b"))
 })
 
-test_that("difference_score prevalence is centered on expected difference", {
-  ds <- difference_score(110, 100, mu_x = 110, mu_y = 100)
-  expect_equal(ds$d_prevalence, 1)
-})
-
-test_that("standard_score validates and computes properties", {
-  x <- standard_score(115, rxx = .91)
-  expect_equal(x@estimated_true_score, 113.65)
-  expect_equal(x@standard_error_of_estimation, 15 * sqrt(.91 * .09))
-  expect_equal(standard_score(100)@percentile, ".5")
-  expect_error(standard_score(100, rxx = 2), "rxx")
-  expect_output(print(x), "115")
-})
-
-test_that("x2standard keeps reliability of standard_score input", {
-  y <- x2standard(standard_score(12, mu = 10, sigma = 3, rxx = .7))
-  expect_equal(y@rxx, .7)
-  expect_equal(c(y), 110)
+test_that("multivariate_ci matches a hand calculation for correlated scores", {
+  # Two scores with SD 1, r = .5, reliability .8, both observed at z = 1.
+  # Sigma_T = [.8 .5; .5 .8]; Sigma_T %*% solve(Sigma) = [.55 .1; .1 .55] / .75
+  # Conditional mean = (.55 + .1) / .75 = 13 / 15
+  # Conditional covariance = Sigma_T - [.49 .355; .355 .49] / .75
+  #   = [11/75 2/75; 2/75 11/75]
+  sigma <- matrix(c(1, .5, .5, 1), 2, dimnames = list(c("a", "b"), c("a", "b")))
+  d <- multivariate_ci(
+    x = c(a = 1, b = 1),
+    r_xx = c(.8, .8),
+    mu = c(0, 0),
+    sigma = sigma
+  )
+  expect_equal(d$mu_multivariate, c(13 / 15, 13 / 15), ignore_attr = TRUE)
+  expect_equal(d$see_multivariate, sqrt(c(11 / 75, 11 / 75)), ignore_attr = TRUE)
+  expect_equal(
+    attr(d, "conditional_covariance"),
+    matrix(c(11, 2, 2, 11) / 75, 2),
+    ignore_attr = TRUE
+  )
 })

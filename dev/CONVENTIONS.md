@@ -200,4 +200,3 @@ exported arguments follows ARG-9.
 | 7 | ARG-6 | `w2p()`, `logit2w()`, `w2logit()`, `rpi()` | The W scale constant (`20 / log(9)`) is written out four times instead of being defined once. |
 | 8 | CODE-5 | `rpi()`, `p_true_score_less_than_threshold()` | Range-check messages differ: `rpi()` says "exclusive" with no period, and `p_true_score_less_than_threshold()` says "exclusively." |
 | 9 | RET-3 | `difference_score()`, `conditional_covariance()` | Return unclassed lists with no `print()` method (see the backlog in `dev/priorities.md`). |
-| 10 | TEST-1, TEST-2 | `tests/testthat/test-main.R` | All tests are in one file, and `composite_covariance()`, `multivariate_ci()`, `w2p()`, `logit2w()`, `w2logit()`, and `estimated_stability()` have no tests. |

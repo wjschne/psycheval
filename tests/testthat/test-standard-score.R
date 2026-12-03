@@ -1,0 +1,26 @@
+test_that("x2standard rescales scores", {
+  # z = 1 on a mean-100, SD-15 metric is 115
+  expect_equal(c(x2standard(x = 1, mu_x = 0, sigma_x = 1)), 115)
+  # scaled score 13 (mean 10, SD 3) is z = 1, so T = 60
+  expect_equal(
+    c(x2standard(13, mu_x = 10, sigma_x = 3, mu_new = 50, sigma_new = 10)),
+    60
+  )
+})
+
+test_that("x2standard keeps reliability of standard_score input", {
+  y <- x2standard(standard_score(12, mu = 10, sigma = 3, rxx = .7))
+  expect_equal(y@rxx, .7)
+  expect_equal(c(y), 110)
+})
+
+test_that("standard_score validates and computes properties", {
+  x <- standard_score(115, rxx = .91)
+  # estimated true score = .91 * (115 - 100) + 100
+  expect_equal(x@estimated_true_score, 113.65)
+  # SEE = sigma * sqrt(rxx * (1 - rxx))
+  expect_equal(x@standard_error_of_estimation, 15 * sqrt(.91 * .09))
+  expect_equal(standard_score(100)@percentile, ".5")
+  expect_error(standard_score(100, rxx = 2), "rxx")
+  expect_output(print(x), "115")
+})

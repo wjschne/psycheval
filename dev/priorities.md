@@ -10,7 +10,7 @@ Last reviewed: 2026-12-03
 - [ ] After acceptance, recreate the GitHub release with `usethis::use_github_release()` while `HEAD` is still the accepted commit (the first release and its `v0.1.2` tag were deleted on 2026-11-27 because they were made before acceptance). If commits have landed since, create the release by hand and point the tag at the accepted commit.
 - [ ] After acceptance, `usethis::use_dev_version()` (0.1.2.9000) and add a `# psycheval (development version)` heading to NEWS.md
 - [ ] After acceptance, change the README install instructions to `install.packages("psycheval")` (keep the r-universe line for the development version), then re-knit
-- [ ] Commit the pending `.Rbuildignore` change (`^CRAN-SUBMISSION$` and `^dev$`)
+- [x] Commit the pending `.Rbuildignore` change (`^CRAN-SUBMISSION$` and `^dev$`) (done 2026-12-03)
 
 ## Before the next CRAN release
 
@@ -27,8 +27,8 @@ Last reviewed: 2026-12-03
 ## Package quality
 
 - [ ] Decide the "Open inconsistencies" in `dev/CONVENTIONS.md`, starting with the argument names (rows 1–4). Renaming an exported argument is a breaking change, so it needs a deprecation path (TEST-5 and ARG-9).
-- [ ] Add tests for the exported functions that have none (TEST-2): `composite_covariance()`, `multivariate_ci()`, `w2p()`, `logit2w()`, `w2logit()`, `estimated_stability()`
-- [ ] Split `tests/testthat/test-main.R` into one file per topic (TEST-1)
+- [x] Add tests for the exported functions that have none (TEST-2): `composite_covariance()`, `multivariate_ci()`, `w2p()`, `logit2w()`, `w2logit()`, `estimated_stability()` (done 2026-12-03, with hand-checked values per TEST-3; also added hand-checked tests for `difference_score()`, `p_true_score_less_than_threshold()`, and `rpi()`)
+- [x] Split `tests/testthat/test-main.R` into one file per topic (TEST-1) (done 2026-12-03)
 - [ ] Add a `tests/testthat/test-conventions.R` that checks the rules that can be checked automatically (exported functions have tests and examples, shared argument names and defaults), then mark those rules *Checked* in `dev/CONVENTIONS.md`
 - [ ] Group the reference index in `_pkgdown.yml` (standard scores, composites, differences, conditional distributions, W scores, stability)
 
