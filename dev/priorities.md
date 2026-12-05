@@ -34,7 +34,7 @@ Last reviewed: 2026-12-03
 - [x] Make range-check error messages match CODE-5 (row 8; done 2026-12-05: "... between 0 and 1, exclusive." in `rpi()` and `p_true_score_less_than_threshold()`)
 - [x] Finish CODE-5 (row 11; done 2026-12-05: S7 validator messages are an exception, and the `conditional_covariance()` variable-list error ends with a period)
 - [x] Rename the `r_dd` output of `difference_score()` to `rdd` (row 10; done 2026-12-05, a breaking change listed in NEWS.md with the other output renames)
-- [ ] Decide the remaining "Open inconsistencies" in `dev/CONVENTIONS.md` (row 9). Renaming an exported argument is a breaking change, so it needs a deprecation path (TEST-5 and ARG-9).
+- [x] Give the lists returned by `difference_score()` and `conditional_covariance()` S3 classes with `format()` and `print()` methods (row 9; done 2026-12-05). The "Open inconsistencies" table is now empty.
 - [ ] Next release is 0.2.0 (the deprecation warnings name that version). Remove the deprecated arguments, the .90 fallback for omitted `rxx`/`ryy` in `difference_score()`, and the 500 fallback for omitted `w` in `w2p()`, no earlier than the release after it.
 - [x] Add tests for the exported functions that have none (TEST-2): `composite_covariance()`, `multivariate_ci()`, `w2p()`, `logit2w()`, `w2logit()`, `estimated_stability()` (done 2026-12-03, with hand-checked values per TEST-3; also added hand-checked tests for `difference_score()`, `p_true_score_less_than_threshold()`, and `rpi()`)
 - [x] Split `tests/testthat/test-main.R` into one file per topic (TEST-1) (done 2026-12-03)
@@ -45,7 +45,6 @@ Last reviewed: 2026-12-03
 
 Ideas, in no particular order. Move an item up when it has an owner and a date.
 
-- [ ] Print and format methods for the lists returned by `difference_score()` and `conditional_covariance()`
 - [ ] A vignette that works through a full score report (standard scores, composites, differences, multivariate CIs)
 - [ ] Cross-references from each help page to the relevant chapter of *Individual Psychometrics*
 

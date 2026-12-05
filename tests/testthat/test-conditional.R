@@ -109,3 +109,18 @@ test_that("deprecated arguments still work with a warning (ARG-9)", {
   )
   expect_equal(old_cc, conditional_covariance(c(a = 1), cov_matrix))
 })
+
+test_that("conditional_covariance results print as a summary (RET-3)", {
+  mu <- c(A = 0, B = 0, C = 0)
+  s <- matrix(.5, 3, 3, dimnames = list(names(mu), names(mu)))
+  diag(s) <- 1
+  cc <- conditional_covariance(c(A = 1), s, mu)
+  expect_s3_class(cc, "conditional_covariance")
+  expect_type(cc, "list")
+  out <- format(cc)
+  expect_equal(out[1], "Conditional distribution given A = 1")
+  expect_true("Conditional covariance matrix:" %in% out)
+  # Conditional SD = sqrt(1 - .5^2) = .866
+  expect_output(v <- withVisible(print(cc)), "0.866", fixed = TRUE)
+  expect_false(v$visible)
+})

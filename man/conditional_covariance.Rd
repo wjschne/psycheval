@@ -16,7 +16,9 @@ conditional_covariance(x, cov_matrix, mu = 0, sigma = deprecated())
 \item{sigma}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{cov_matrix} instead.}
 }
 \value{
-list of conditional means and a covariance matrix
+A list of class \code{conditional_covariance} (it prints as a short
+summary; use \code{$} or \code{unclass()} to get the elements) with the conditional
+means and covariance matrix:
 \itemize{
 \item \code{mu_conditional} - The means of the outcome variables conditioned on the values of the predictors in vector x.
 \item \code{cov_conditional} - The covariance matrix of the outcome variables conditioned on the values of the predictors in vector x.

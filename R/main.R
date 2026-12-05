@@ -471,7 +471,9 @@ print.rpi <- function(x, ...) {
 #' @param mu a single numeric mean for all variables or a named vector of means of predictor and outcome variables
 #' @param sigma `r lifecycle::badge("deprecated")` Use `cov_matrix` instead.
 #'
-#' @return list of conditional means and a covariance matrix
+#' @return A list of class `conditional_covariance` (it prints as a short
+#'   summary; use `$` or `unclass()` to get the elements) with the conditional
+#'   means and covariance matrix:
 #' \itemize{
 #'   \item `mu_conditional` - The means of the outcome variables conditioned on the values of the predictors in vector x.
 #'   \item `cov_conditional` - The covariance matrix of the outcome variables conditioned on the values of the predictors in vector x.
@@ -605,7 +607,51 @@ conditional_covariance <- function(
     mu = mu,
     beta = beta
   )
+  class(l) <- "conditional_covariance"
   l
+}
+
+#' Format a conditional_covariance object
+#'
+#' @param x object of class conditional_covariance
+#' @param digits number of significant digits
+#' @param ... additional parameters (ignored)
+#'
+#' @return character vector, one element per line
+#' @noRd
+#' @keywords internal
+#' @export
+format.conditional_covariance <- function(x, digits = 3, ...) {
+  predictors <- x$x[!is.na(x$x)]
+  descriptives <- x$descriptives_conditional
+  rownames(descriptives) <- NULL
+  c(
+    paste0(
+      "Conditional distribution given ",
+      paste0(names(predictors), " = ", format(predictors, digits = digits, trim = TRUE),
+             collapse = ", ")
+    ),
+    "",
+    "Conditional means and standard deviations:",
+    utils::capture.output(print(descriptives, digits = digits, row.names = FALSE)),
+    "",
+    "Conditional covariance matrix:",
+    utils::capture.output(print(x$cov_conditional, digits = digits))
+  )
+}
+
+#' Print a conditional_covariance object
+#'
+#' @param x object of class conditional_covariance
+#' @param ... additional parameters passed to format()
+#'
+#' @return `x`, invisibly
+#' @noRd
+#' @keywords internal
+#' @export
+print.conditional_covariance <- function(x, ...) {
+  cat(format(x, ...), sep = "\n")
+  invisible(x)
 }
 
 #' Difference score statistics
@@ -638,7 +684,8 @@ conditional_covariance <- function(
 #' Until psycheval 0.2.0 they defaulted to .90; calls that omit them still
 #' use .90 but give a deprecation warning, and will be an error in a later
 #' release.
-#' @return A list with the following elements:
+#' @return A list of class `difference_score` (it prints as a short summary;
+#'   use `$` or `unclass()` to get the elements) with the following elements:
 #' \itemize{
 #'   \item `d` - Observed difference (`x - y`)
 #'   \item `d_ci_lb`, `d_ci_ub` - Lower and upper bounds of the confidence
@@ -766,8 +813,7 @@ difference_score <- function(
   d_prevalence <- tails *
     stats::pnorm(-1 * abs(d - (mu_x - mu_y)) / sd_d)
 
-  # Return list
-  list(
+  l <- list(
     d = d,
     d_ci_lb = d_ci_lb,
     d_ci_ub = d_ci_ub,
@@ -787,6 +833,72 @@ difference_score <- function(
     tails = tails,
     ci_level = ci_level
   )
+  class(l) <- "difference_score"
+  l
+}
+
+#' Format a difference_score object
+#'
+#' @param x object of class difference_score
+#' @param ... additional parameters (ignored)
+#'
+#' @return character vector, one element per line
+#' @noRd
+#' @keywords internal
+#' @export
+format.difference_score <- function(x, ...) {
+  # Round scores to about two significant digits of the SD of differences
+  accuracy <- 10^(floor(log10(min(x$sd_d))) - 1)
+  num <- function(v) scales::number(v, accuracy = accuracy)
+  # Proportions without a leading zero (RET-5)
+  prop <- function(v) {
+    sub("^(<?)0\\.", "\\1.", scales::pvalue(v, accuracy = .001))
+  }
+  tails <- ifelse(x$tails == 1, "one-tailed", "two-tailed")
+  df <- data.frame(
+    x = num(x$x),
+    y = num(x$y),
+    d = num(x$d),
+    rdd = sub("^0\\.", ".", scales::number(x$rdd, accuracy = .01)),
+    ci = paste0(num(x$d_ci_lb), " to ", num(x$d_ci_ub)),
+    p = prop(x$d_sig),
+    prevalence = prop(x$d_prevalence)
+  )
+  if (nrow(df) == 1) {
+    c(
+      "Difference score (x - y)",
+      paste0("  x = ", df$x, ", y = ", df$y, ", d = ", df$d),
+      paste0("  Reliability of the difference (rdd): ", df$rdd),
+      paste0(
+        "  ", scales::percent(x$ci_level, accuracy = 1),
+        " CI of the true difference: ", df$ci
+      ),
+      paste0("  p (", tails, "): ", df$p),
+      paste0("  Prevalence (", tails, "): ", df$prevalence)
+    )
+  } else {
+    names(df)[names(df) == "ci"] <- paste0(
+      scales::percent(x$ci_level[1], accuracy = 1), " CI"
+    )
+    c(
+      "Difference scores (x - y)",
+      utils::capture.output(print(df, row.names = FALSE))
+    )
+  }
+}
+
+#' Print a difference_score object
+#'
+#' @param x object of class difference_score
+#' @param ... additional parameters passed to format()
+#'
+#' @return `x`, invisibly
+#' @noRd
+#' @keywords internal
+#' @export
+print.difference_score <- function(x, ...) {
+  cat(format(x, ...), sep = "\n")
+  invisible(x)
 }
 
 #' Compute composite score

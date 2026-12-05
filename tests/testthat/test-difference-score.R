@@ -48,3 +48,22 @@ test_that("difference_score warns when rxx or ryy is omitted and uses .90", {
   lifecycle::expect_deprecated(old <- difference_score(120, 110, ryy = .9))
   expect_equal(old, expected)
 })
+
+test_that("difference_score results print as a summary (RET-3)", {
+  ds <- difference_score(x = 120, y = 110, rxx = .9, ryy = .9, rxy = .5)
+  expect_s3_class(ds, "difference_score")
+  expect_type(ds, "list")
+  # rdd = .8; CI = 8 +/- 1.96 * 6 = -3.8 to 19.8 (whole numbers when sd_d = 15)
+  # p = 2 * pnorm(-10 / sqrt(45)) = .136; prevalence = 2 * pnorm(-10 / 15) = .505
+  out <- format(ds)
+  expect_true("  Reliability of the difference (rdd): .80" %in% out)
+  expect_true("  95% CI of the true difference: -4 to 20" %in% out)
+  expect_true("  p (two-tailed): .136" %in% out)
+  expect_true("  Prevalence (two-tailed): .505" %in% out)
+  expect_output(v <- withVisible(print(ds)), "Difference score (x - y)", fixed = TRUE)
+  expect_false(v$visible)
+  # Several cases print as a table
+  ds2 <- difference_score(c(120, 95), c(110, 100), rxx = .9, ryy = .9)
+  expect_output(print(ds2), "95% CI")
+  expect_length(format(ds2), 4)
+})

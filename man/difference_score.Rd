@@ -57,7 +57,8 @@ of the difference score}
 \code{ryy}, \code{rxy}, and \code{ci_level} instead.}
 }
 \value{
-A list with the following elements:
+A list of class \code{difference_score} (it prints as a short summary;
+use \code{$} or \code{unclass()} to get the elements) with the following elements:
 \itemize{
 \item \code{d} - Observed difference (\code{x - y})
 \item \code{d_ci_lb}, \code{d_ci_ub} - Lower and upper bounds of the confidence

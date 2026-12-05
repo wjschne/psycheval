@@ -102,15 +102,19 @@ For a new exported function:
   return a named list that includes the inputs, so the result can be
   reported on its own (`difference_score()`, `conditional_covariance()`).
   Inputs are stored under the same names as the arguments (`rxx`,
-  `ci_level`, `cov_matrix`).
+  `ci_level`, `cov_matrix`). The list has an S3 class named after the
+  function, with `format()` and `print()` methods that show a short summary
+  (RET-3).
   Functions that compute the same statistics for several variables return a
   data frame with one row per variable (`multivariate_ci()`). Supporting
   results that do not fit the table go in attributes
   (`attr(d, "conditional_covariance")`).
 * **RET-3.** Classed results: a lightweight result that only needs special
   printing is an S3 class on top of a base type, with its settings in
-  attributes (`rpi`). A score object with computed properties is an S7 class
-  ([S7](#s7-classes)). A new class gets `format()` and `print()` methods.
+  attributes (`rpi`), or an S3 class on a named list (`difference_score`,
+  `conditional_covariance`; RET-2). A score object with computed properties
+  is an S7 class ([S7](#s7-classes)). A new class gets `format()` and
+  `print()` methods.
 * **RET-4.** `print()` methods return `x` invisibly.
 * **RET-5.** Probabilities are returned as proportions, not percentages.
   Formatted strings that show a proportion drop the leading zero
@@ -223,4 +227,5 @@ exported arguments follows ARG-9.
 
 | # | Rule | Where | Departure |
 |---|------|-------|-----------|
-| 9 | RET-3 | `difference_score()`, `conditional_covariance()` | Return unclassed lists with no `print()` method (see the backlog in `dev/priorities.md`). |
+
+None as of 2026-12-05 (all rows from the 2026-12-03 review were resolved).
