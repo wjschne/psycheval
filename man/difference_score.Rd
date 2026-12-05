@@ -68,7 +68,7 @@ hypothesis that the true scores of x and y are equal
 at least as extreme as \code{d} (relative to the expected difference,
 \code{mu_x - mu_y})
 \item \code{sd_d} - Population standard deviation of observed differences
-\item \code{r_dd} - Reliability of the difference score
+\item \code{rdd} - Reliability of the difference score
 \item \code{x}, \code{y}, \code{rxx}, \code{ryy}, \code{rxy}, \code{mu_x}, \code{mu_y}, \code{sigma_x},
 \code{sigma_y}, \code{tails}, \code{ci_level} - The input values
 }

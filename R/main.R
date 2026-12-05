@@ -649,7 +649,7 @@ conditional_covariance <- function(
 #'     at least as extreme as `d` (relative to the expected difference,
 #'     `mu_x - mu_y`)
 #'   \item `sd_d` - Population standard deviation of observed differences
-#'   \item `r_dd` - Reliability of the difference score
+#'   \item `rdd` - Reliability of the difference score
 #'   \item `x`, `y`, `rxx`, `ryy`, `rxy`, `mu_x`, `mu_y`, `sigma_x`,
 #'     `sigma_y`, `tails`, `ci_level` - The input values
 #' }
@@ -742,17 +742,17 @@ difference_score <- function(
     2 * rxy * sigma_x * sigma_y
 
   # reliability of difference score
-  r_dd <- var_d_true / var_d
+  rdd <- var_d_true / var_d
 
   # z-score for confidence interval
   z <- stats::qnorm(1 - (1 - ci_level) / 2)
 
   # estimated true difference score
-  d_true <- r_dd * (d - (mu_x - mu_y)) + (mu_x - mu_y)
+  d_true <- rdd * (d - (mu_x - mu_y)) + (mu_x - mu_y)
   # lower bound of confidence interval
-  d_ci_lb <- d_true - z * sd_d * sqrt(r_dd * (1 - r_dd))
+  d_ci_lb <- d_true - z * sd_d * sqrt(rdd * (1 - rdd))
   # upper bound of confidence interval
-  d_ci_ub <- d_true + z * sd_d * sqrt(r_dd * (1 - r_dd))
+  d_ci_ub <- d_true + z * sd_d * sqrt(rdd * (1 - rdd))
 
   # standard deviation of difference scores if true scores are equal
   sd_d_if_true_scores_equal <- sqrt(
@@ -774,7 +774,7 @@ difference_score <- function(
     d_sig = d_sig,
     d_prevalence = d_prevalence,
     sd_d = sd_d,
-    r_dd = r_dd,
+    rdd = rdd,
     x = x,
     y = y,
     rxx = rxx,

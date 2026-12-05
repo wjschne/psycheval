@@ -50,6 +50,8 @@ For a new exported function:
 * **ARG-3.** Reliability coefficients are proportions between 0 and 1, named
   `rxx` (and `ryy` for a second score). The correlation between two scores
   is `rxy`. Decided 2026-12-03 (`r_xx`, `r_yy`, and `r_xy` were deprecated).
+  Reliabilities in returned values follow the same pattern (`rdd` for a
+  difference score; it was `r_dd` before 0.2.0).
   A reliability has no default when it drives the function's main result
   (`difference_score()`, `multivariate_ci()`,
   `p_true_score_less_than_threshold()`). When it affects only secondary
@@ -222,4 +224,3 @@ exported arguments follows ARG-9.
 | # | Rule | Where | Departure |
 |---|------|-------|-----------|
 | 9 | RET-3 | `difference_score()`, `conditional_covariance()` | Return unclassed lists with no `print()` method (see the backlog in `dev/priorities.md`). |
-| 10 | ARG-3 | `difference_score()` | The reliability of the difference score is returned as `r_dd`, while reliabilities elsewhere are `rxx` and `ryy` (it would be `rdd`). Renaming it would break code that reads `$r_dd`. |

@@ -2,8 +2,8 @@ test_that("difference_score matches a hand calculation", {
   ds <- difference_score(x = 120, y = 110, rxx = .9, ryy = .9, rxy = .5)
   # var(d) = 225 + 225 - 2 * .5 * 225 = 225, so sd_d = 15
   expect_equal(ds$sd_d, 15)
-  # true difference variance = .9 * 225 * 2 - 225 = 180, so r_dd = .8
-  expect_equal(ds$r_dd, .8)
+  # true difference variance = .9 * 225 * 2 - 225 = 180, so rdd = .8
+  expect_equal(ds$rdd, .8)
   # estimated true difference = .8 * 10 = 8; SEE = 15 * sqrt(.8 * .2) = 6
   expect_equal(ds$d_ci_lb, 8 - stats::qnorm(.975) * 6)
   expect_equal(ds$d_ci_ub, 8 + stats::qnorm(.975) * 6)
