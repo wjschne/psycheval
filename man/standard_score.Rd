@@ -26,6 +26,10 @@ standard_score(
 
 \item{accuracy}{rounding accuracy used when formatting \code{ci}}
 }
+\value{
+A \code{standard_score} object: a numeric vector of observed scores
+with the properties listed under Slots (read them with \code{@}).
+}
 \description{
 An S7 class for observed standard scores. Computed properties give the
 estimated true score, standard errors, confidence intervals around the

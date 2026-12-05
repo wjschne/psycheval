@@ -38,7 +38,8 @@ Last reviewed: 2026-12-03
 - [ ] Next release is 0.2.0 (the deprecation warnings name that version). Remove the deprecated arguments, the .90 fallback for omitted `rxx`/`ryy` in `difference_score()`, and the 500 fallback for omitted `w` in `w2p()`, no earlier than the release after it.
 - [x] Add tests for the exported functions that have none (TEST-2): `composite_covariance()`, `multivariate_ci()`, `w2p()`, `logit2w()`, `w2logit()`, `estimated_stability()` (done 2026-12-03, with hand-checked values per TEST-3; also added hand-checked tests for `difference_score()`, `p_true_score_less_than_threshold()`, and `rpi()`)
 - [x] Split `tests/testthat/test-main.R` into one file per topic (TEST-1) (done 2026-12-03)
-- [ ] Add a `tests/testthat/test-conventions.R` that checks the rules that can be checked automatically (exported functions have tests and examples, shared argument names and defaults), then mark those rules *Checked* in `dev/CONVENTIONS.md`
+- [x] Add a `tests/testthat/test-conventions.R` that checks the rules that can be checked automatically (done 2026-12-05; the checked rules are listed at the top of `dev/CONVENTIONS.md`, and it found the two new rows in the open inconsistencies table and a missing `@return` for `standard_score()`, now added)
+- [ ] Decide the open inconsistencies found by `test-conventions.R` (rows 1–2: `rpi()` argument names, a test for `composite_iq_shiny()`)
 - [ ] Group the reference index in `_pkgdown.yml` (standard scores, composites, differences, conditional distributions, W scores, stability)
 
 ## Backlog

@@ -1042,6 +1042,8 @@ p_true_score_less_than_threshold <- function(
 #' @slot percentile percentile rank expressed as a proportion and formatted
 #'   as character without a leading zero (e.g., `".98"`). Extreme values are
 #'   shown with one significant digit (e.g., `".001"` or `".999"`).
+#' @return A `standard_score` object: a numeric vector of observed scores
+#'   with the properties listed under Slots (read them with `@`).
 #' @export
 #' @examples
 #' x <- standard_score(140, rxx = .97)

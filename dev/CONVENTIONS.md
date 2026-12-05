@@ -8,8 +8,17 @@ entries, and reviews can refer to.
 
 * A change that sets or changes a convention updates this file in the same
   commit.
-* No rules are *Checked* yet. When `tests/testthat/test-conventions.R` exists,
-  list the rules it enforces here. Prefer adding a check over adding prose.
+* *Checked* rules are enforced by `tests/testthat/test-conventions.R`
+  (added 2026-12-05). Prefer adding a check over adding prose. Checked:
+  ARG-1 (main input first, no default), ARG-2 (`mu_x = mu`, `sigma = 15`),
+  ARG-3 and ARG-4 (retired names only as deprecated arguments; `rxx`,
+  `ci_level` defaults), ARG-5 (`sigma` is never a matrix), ARG-6 (`refw =
+  500`), ARG-9 (deprecated arguments last and documented), ARG-10 (`digits`
+  only as a deprecated argument), RET-3 (`print()` methods have `format()`
+  methods), DOC-2 (title, `@return`, `@examples`, every argument documented),
+  DOC-3 (no `\dontrun{}`), TEST-1, TEST-2, CODE-3, and CODE-6. A known
+  departure is exempted by name in the test, with a pointer to its row in
+  the table below.
 * Before each CRAN release, review this file against the code (see
   `dev/priorities.md`).
 * Known departures from a rule are listed under [Open
@@ -37,7 +46,8 @@ For a new exported function:
   scores, `logit` for logits, `age` for `estimated_stability()`, `.data` for the
   `standard_score()` constructor.
   The main input has no default. Decided 2026-12-03 (the `w = 500` default
-  of `w2p()` was deprecated).
+  of `w2p()` was deprecated). The exception is the `standard_score()`
+  constructor, which S7 generates with a default for `.data`. *Checked.*
 * **ARG-2.** Population parameters are `mu` (mean) and `sigma` (standard
   deviation), defaulting to the standard score metric (`mu = 100`,
   `sigma = 15`) when a default makes sense. Parameters for a specific
@@ -227,5 +237,5 @@ exported arguments follows ARG-9.
 
 | # | Rule | Where | Departure |
 |---|------|-------|-----------|
-
-None as of 2026-12-05 (all rows from the 2026-12-03 review were resolved).
+| 1 | ARG-1, ARG-6 | `rpi()` | Takes the W score as `x` and the reference ability as `mu` (default 500), where the other W-score functions use `w` and `refw`. Renaming follows ARG-9. Found while writing `test-conventions.R` (2026-12-05), which exempts it. |
+| 2 | TEST-2 | `composite_iq_shiny()` | Has no test, because it launches an interactive Shiny app. Either add a test that does not launch the app or exempt interactive functions in TEST-2. Found while writing `test-conventions.R` (2026-12-05), which exempts it. |
