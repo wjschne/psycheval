@@ -546,7 +546,8 @@ conditional_covariance <- function(
   if (length(setdiff(names(x), v_names)) > 0) {
     stop(paste0(
       "The following variables in x are not in cov_matrix: ",
-      paste(setdiff(names(x), v_names), collapse = ", ")
+      paste(setdiff(names(x), v_names), collapse = ", "),
+      "."
     ))
   }
 

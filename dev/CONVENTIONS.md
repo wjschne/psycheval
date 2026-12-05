@@ -119,7 +119,7 @@ For a new exported function:
 * **S7-1.** S7 classes are created with `S7::new_class()` and
   `package = "psycheval"`, and have a `validator` that checks ranges
   (reliability between 0 and 1, positive `sigma`, confidence level between 0
-  and 1).
+  and 1). Validator messages follow the exception in CODE-5.
 * **S7-2.** Methods for base generics such as `print` are registered inside
   `local({ S7::method(print, cls) <- ... })`. At top level, `method<-`
   assigns an object named `print` into the package namespace, which breaks
@@ -191,6 +191,9 @@ For a new exported function:
 * **CODE-5.** Error messages are full sentences that end with a period and
   name the argument (`"rxx must be between 0 and 1, exclusive."`). Use
   `call. = FALSE` when the call would not help the user.
+  Exception: S7 validator messages are fragments with no period and name the
+  property (`"@rxx must be a single value between 0 and 1"`), because S7
+  prints them as bullets under its own heading (S7-1).
 * **CODE-6.** Exported functions live in `R/main.R`. Package-level
   documentation and imports are in `R/psycheval-package.R`, and `.onLoad()`
   is in `R/zzz.R`.
@@ -220,4 +223,3 @@ exported arguments follows ARG-9.
 |---|------|-------|-----------|
 | 9 | RET-3 | `difference_score()`, `conditional_covariance()` | Return unclassed lists with no `print()` method (see the backlog in `dev/priorities.md`). |
 | 10 | ARG-3 | `difference_score()` | The reliability of the difference score is returned as `r_dd`, while reliabilities elsewhere are `rxx` and `ryy` (it would be `rdd`). Renaming it would break code that reads `$r_dd`. |
-| 11 | CODE-5 | `standard_score` validator, `conditional_covariance()` | The validator messages (`"@rxx must be a single value between 0 and 1"`, and the `@sigma` and `@ci_level` ones) have no period; S7 shows them as bullets, so the rule may need an exception for validators. The "variables in x are not in cov_matrix: ..." error ends with a list of names and no period. |

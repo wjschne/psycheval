@@ -24,7 +24,11 @@ test_that("conditional_covariance checks its inputs", {
   expect_error(conditional_covariance(x, s_not_symmetric), "cov_matrix must be a symmetric square matrix.")
 
   expect_error(conditional_covariance(x_all, s), "There are no variables in cov_matrix that are not in x.")
-  expect_error(conditional_covariance(x_wrongvariable, s), "The following variables in x are not in cov_matrix: d1")
+  expect_error(
+    conditional_covariance(x_wrongvariable, s),
+    "The following variables in x are not in cov_matrix: d1.",
+    fixed = TRUE
+  )
   expect_error(conditional_covariance(x, s, mu = c(1, 2)), "mu and the columns of cov_matrix are of different length.")
   expect_error(conditional_covariance(x, s, mu = c(x1 = 1, x3 = 2)), "The names in mu and the column names of cov_matrix are not the same.")
   expect_error(conditional_covariance(x, s_singular), "The covariance matrix of the predictor variables is not positive definite.")
