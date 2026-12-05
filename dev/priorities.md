@@ -41,6 +41,7 @@ Last reviewed: 2026-12-03
 - [x] Add a `tests/testthat/test-conventions.R` that checks the rules that can be checked automatically (done 2026-12-05; the checked rules are listed at the top of `dev/CONVENTIONS.md`, and it found the two new rows in the open inconsistencies table and a missing `@return` for `standard_score()`, now added)
 - [x] Rename the arguments of `rpi()` to `w` and `refw` (row 1; done 2026-12-05, with `x` and `mu` deprecated)
 - [x] Decide the remaining open inconsistency found by `test-conventions.R` (row 2; done 2026-12-05: `composite_iq_shiny()` is tested with the install prompt and `shiny::runGitHub()` mocked, TEST-2 has no exemptions, and the "Open inconsistencies" table is empty)
+- [x] Check inputs in every exported function (ARG-7; done 2026-12-05: helpers in `R/checks.R`, an `expect_error()` test for each check, and a conventions test that `rxx`, `ryy`, and `ci_level` reject 95)
 - [ ] Group the reference index in `_pkgdown.yml` (standard scores, composites, differences, conditional distributions, W scores, stability)
 
 ## Backlog

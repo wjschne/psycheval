@@ -55,3 +55,7 @@ test_that("rpi still accepts x and mu with a warning (ARG-9)", {
   lifecycle::expect_deprecated(old <- rpi(520, mu = 480, criterion = .8))
   expect_equal(old, expected)
 })
+
+test_that("rpi checks scale (ARG-7, TEST-4)", {
+  expect_error(rpi(520, scale = 0), "scale must be positive.", fixed = TRUE)
+})

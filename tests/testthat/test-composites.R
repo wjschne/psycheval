@@ -45,3 +45,11 @@ test_that("composite_covariance still accepts Sigma with a warning (ARG-9)", {
   lifecycle::expect_deprecated(old <- composite_covariance(Sigma = cov_matrix, w = w))
   expect_equal(old, composite_covariance(cov_matrix, w))
 })
+
+test_that("composite functions check their inputs (ARG-7, TEST-4)", {
+  R <- matrix(c(1, .6, .6, 1), nrow = 2)
+  expect_error(composite_score(c(12, 14), R, sigma_x = 0), "sigma_x must be positive.", fixed = TRUE)
+  expect_error(composite_score(c(12, 14), R, sigma_composite = -15), "sigma_composite must be positive.", fixed = TRUE)
+  expect_error(composite_covariance(c(1, 2), w = c(1, 1)), "cov_matrix must be a square matrix.", fixed = TRUE)
+  expect_error(composite_covariance(R, w = c(1, 1, 1)), "w must have one weight for each row of cov_matrix.", fixed = TRUE)
+})

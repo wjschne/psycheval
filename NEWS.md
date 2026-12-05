@@ -13,6 +13,7 @@
 * `x2standard()` now defaults to `rxx = .90` (was .95), matching `standard_score()`. This changes the estimated true scores and confidence intervals of results that relied on the default; the converted scores are unchanged.
 * `w2p()` no longer has a default for `w`, matching `logit2w()` and `w2logit()`. Calls that omit it still use 500 but give a deprecation warning.
 * `difference_score()` and `conditional_covariance()` now return classed lists (`difference_score` and `conditional_covariance`) that print as short summaries. The elements are unchanged and still available with `$`; use `unclass()` to see the full list.
+* Exported functions now check their inputs and give a clear error instead of a silently wrong result: reliabilities, correlations, and confidence levels must be between 0 and 1 (so `rxx = 95` or `ci_level = 95` is an error), standard deviations and `scale` must be positive, and `tails` must be 1 or 2. This affects `difference_score()`, `multivariate_ci()`, `x2standard()`, `composite_score()`, `composite_covariance()`, `p_true_score_less_than_threshold()`, and `rpi()`.
 * The range-check errors in `rpi()` and `p_true_score_less_than_threshold()` now use the same wording ("... must be between 0 and 1, exclusive.").
 * Internal changes only: `composite_iq_shiny()` now has tests, which mock the install prompt and the app launch.
 

@@ -225,3 +225,32 @@ test_that("exported functions live in R/main.R (CODE-6)", {
   skip_if(all(is.na(files)), "No source references")
   expect_equal(unname(files[!is.na(files)]), rep("main.R", sum(!is.na(files))))
 })
+
+test_that("proportions are range-checked: rxx, ryy, and ci_level reject 95 (ARG-7)", {
+  # A valid call for every exported function that has one of these arguments
+  valid_calls <- list(
+    x2standard = list(x = 13, mu_x = 10, sigma_x = 3),
+    standard_score = list(115),
+    multivariate_ci = list(
+      x = c(a = 110), rxx = .9, mu = 100,
+      cov_matrix = matrix(225, dimnames = list("a", "a"))
+    ),
+    difference_score = list(x = 120, y = 110, rxx = .9, ryy = .9),
+    p_true_score_less_than_threshold = list(x = 100, threshold = 70, rxx = .9)
+  )
+  checked <- c("rxx", "ryy", "ci_level")
+  has_checked_arg <- Filter(
+    \(f) any(checked %in% current_args(f)),
+    exported_functions
+  )
+  expect_setequal(names(valid_calls), has_checked_arg)
+  for (f in names(valid_calls)) {
+    fn <- get(f, envir = ns)
+    expect_no_error(do.call(fn, valid_calls[[f]]))
+    for (a in intersect(checked, current_args(f))) {
+      bad <- valid_calls[[f]]
+      bad[[a]] <- 95
+      expect_error(do.call(fn, bad), regexp = a, label = paste0(f, "(", a, " = 95)"))
+    }
+  }
+})

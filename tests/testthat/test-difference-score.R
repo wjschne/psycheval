@@ -67,3 +67,22 @@ test_that("difference_score results print as a summary (RET-3)", {
   expect_output(print(ds2), "95% CI")
   expect_length(format(ds2), 4)
 })
+
+test_that("difference_score checks its inputs (ARG-7, TEST-4)", {
+  ok <- \(...) difference_score(120, 110, rxx = .9, ryy = .9, ...)
+  expect_error(difference_score(120, 110, rxx = 95, ryy = .9), "rxx must be between 0 and 1, exclusive.", fixed = TRUE)
+  expect_error(difference_score(120, 110, rxx = .9, ryy = 0), "ryy must be between 0 and 1, exclusive.", fixed = TRUE)
+  expect_error(ok(rxy = 1), "rxy must be between -1 and 1, exclusive.", fixed = TRUE)
+  expect_error(ok(ci_level = 95), "ci_level must be between 0 and 1, exclusive.", fixed = TRUE)
+  expect_error(ok(sigma_x = 0), "sigma_x must be positive.", fixed = TRUE)
+  expect_error(ok(sigma_y = -15), "sigma_y must be positive.", fixed = TRUE)
+  expect_error(ok(tails = 3), "tails must be 1 or 2.", fixed = TRUE)
+  # The error names the exported function, not the helper
+  expect_error(ok(tails = 3), class = "simpleError")
+  expect_identical(
+    conditionCall(tryCatch(ok(tails = 3), error = identity))[[1]],
+    quote(difference_score)
+  )
+  # Missing values propagate
+  expect_true(is.na(difference_score(120, 110, rxx = NA, ryy = .9)$rdd))
+})

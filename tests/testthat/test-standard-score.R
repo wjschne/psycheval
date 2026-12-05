@@ -47,3 +47,12 @@ test_that("x2standard still accepts digits with a warning (ARG-9)", {
   )
   expect_equal(old, x2standard(13, mu_x = 10, sigma_x = 3, accuracy = .1))
 })
+
+test_that("x2standard checks its inputs (ARG-7, TEST-4)", {
+  expect_error(x2standard(13, mu_x = 10, sigma_x = -3), "sigma_x must be positive.", fixed = TRUE)
+  expect_error(x2standard(13, mu_x = 10, sigma_x = 3, sigma_new = 0), "sigma_new must be positive.", fixed = TRUE)
+  expect_error(x2standard(13, mu_x = 10, sigma_x = 3, rxx = 95), "rxx must be between 0 and 1, inclusive.", fixed = TRUE)
+  expect_error(x2standard(13, mu_x = 10, sigma_x = 3, ci_level = 95), "ci_level must be between 0 and 1, exclusive.", fixed = TRUE)
+  # A reliability of 1 is allowed, as in standard_score()
+  expect_equal(x2standard(13, mu_x = 10, sigma_x = 3, rxx = 1)@rxx, 1)
+})

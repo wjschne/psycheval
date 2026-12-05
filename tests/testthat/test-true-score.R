@@ -17,3 +17,7 @@ test_that("p_true_score_less_than_threshold", {
     stats::pnorm((70 - 66.75) / (15 * sqrt(.95 * .05)))
   )
 })
+
+test_that("p_true_score_less_than_threshold checks sigma (ARG-7, TEST-4)", {
+  expect_error(p_true_score_less_than_threshold(100, 70, .9, sigma = 0), "sigma must be positive.", fixed = TRUE)
+})

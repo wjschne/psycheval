@@ -13,12 +13,13 @@ entries, and reviews can refer to.
   ARG-1 (main input first, no default), ARG-2 (`mu_x = mu`, `sigma = 15`),
   ARG-3 and ARG-4 (retired names only as deprecated arguments; `rxx`,
   `ci_level` defaults), ARG-5 (`sigma` is never a matrix), ARG-6 (`w` and
-  `refw = 500`), ARG-9 (deprecated arguments last and documented), ARG-10 (`digits`
-  only as a deprecated argument), RET-3 (`print()` methods have `format()`
-  methods), DOC-2 (title, `@return`, `@examples`, every argument documented),
-  DOC-3 (no `\dontrun{}`), TEST-1, TEST-2, CODE-3, and CODE-6. A known
-  departure is exempted by name in the test, with a pointer to its row in
-  the table below.
+  `refw = 500`), ARG-7 (`rxx`, `ryy`, and `ci_level` reject 95), ARG-9
+  (deprecated arguments last and documented), ARG-10 (`digits` only as a
+  deprecated argument), RET-3 (`print()` methods have `format()` methods),
+  DOC-2 (title, `@return`, `@examples`, every argument documented), DOC-3
+  (no `\dontrun{}`), TEST-1, TEST-2, CODE-3, and CODE-6. A known departure
+  is exempted by name in the test, with a pointer to its row in the table
+  below.
 * Before each CRAN release, review this file against the code (see
   `dev/priorities.md`).
 * Known departures from a rule are listed under [Open
@@ -88,7 +89,15 @@ For a new exported function:
   (as in `rpi()`) and keep the names `w` and `refw`. Decided 2026-12-05
   (`x` and `mu` in `rpi()` were deprecated).
 * **ARG-7.** Probabilities, proportions, and criteria are between 0 and 1.
-  Range checks use `any()` so that vector inputs work (`if (any(rxx <= 0 | rxx >= 1))`).
+  Exported functions check the range of every reliability, correlation,
+  confidence level, and criterion, and that standard deviations and scales
+  are positive, using the internal helpers in `R/checks.R`
+  (`check_between()`, `check_positive()`, `check_tails()`). The helpers work
+  on vectors, let missing values through, follow CODE-5, and report the
+  error as coming from the exported function. Reliabilities and confidence
+  levels are exclusive of 0 and 1, except where the `standard_score`
+  validator allows a reliability of 1 (`x2standard()`, `standard_score()`).
+  Decided 2026-12-05. *Checked* for `rxx`, `ryy`, and `ci_level`.
 * **ARG-8.** Functions that match variables across inputs do so by name:
   `x` and the row and column names of the matrix must agree
   (`conditional_covariance()`), or names are taken from `x` by default
@@ -216,9 +225,9 @@ For a new exported function:
   Exception: S7 validator messages are fragments with no period and name the
   property (`"@rxx must be a single value between 0 and 1"`), because S7
   prints them as bullets under its own heading (S7-1).
-* **CODE-6.** Exported functions live in `R/main.R`. Package-level
-  documentation and imports are in `R/psycheval-package.R`, and `.onLoad()`
-  is in `R/zzz.R`.
+* **CODE-6.** Exported functions live in `R/main.R`. Input-check helpers
+  are in `R/checks.R`, package-level documentation and imports are in
+  `R/psycheval-package.R`, and `.onLoad()` is in `R/zzz.R`.
 * **CODE-7.** Do not commit generated or scratch files (`.Rhistory`,
   `.Rproj.user`, `mytable.R`, `docs/` output that pkgdown rebuilds in CI).
   Development notes live in `dev/`, which is in `.Rbuildignore`.

@@ -124,3 +124,17 @@ test_that("conditional_covariance results print as a summary (RET-3)", {
   expect_output(v <- withVisible(print(cc)), "0.866", fixed = TRUE)
   expect_false(v$visible)
 })
+
+test_that("multivariate_ci checks its inputs (ARG-7, TEST-4)", {
+  x <- c(a = 110, b = 90)
+  cov_matrix <- matrix(c(225, 0, 0, 225), 2, dimnames = list(names(x), names(x)))
+  ok <- \(...) multivariate_ci(x, mu = c(100, 100), cov_matrix = cov_matrix, ...)
+  expect_error(ok(rxx = c(90, 80)), "rxx must be between 0 and 1, exclusive.", fixed = TRUE)
+  expect_error(ok(rxx = .9, ci_level = 95), "ci_level must be between 0 and 1, exclusive.", fixed = TRUE)
+  expect_error(ok(rxx = c(.9, .8, .7)), "rxx must be a single value or have one value for each element of x.", fixed = TRUE)
+  expect_error(
+    multivariate_ci(x, rxx = .9, mu = 100, cov_matrix = matrix(225)),
+    "cov_matrix must be a square matrix with one row for each element of x.",
+    fixed = TRUE
+  )
+})

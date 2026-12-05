@@ -71,6 +71,12 @@ x2standard <- function(
     }
   }
 
+  check_positive(sigma_x, "sigma_x")
+  # Same ranges as the standard_score validator, checked here so the error
+  # names x2standard()
+  check_between(rxx, "rxx", inclusive = TRUE)
+  check_between(ci_level, "ci_level")
+
   if (is.null(mu_new)) {
     mu_new <- 100
   }
@@ -81,6 +87,7 @@ x2standard <- function(
   if (is.null(accuracy)) {
     accuracy <- ifelse(sigma_new == 1, .01, 1)
   }
+  check_positive(sigma_new, "sigma_new")
 
   standard_score(
     sigma_new * (x - mu_x) / sigma_x + mu_new,
@@ -130,6 +137,12 @@ composite_covariance <- function(
       "composite_covariance(cov_matrix)"
     )
     cov_matrix <- Sigma
+  }
+  if (!is.matrix(cov_matrix) || nrow(cov_matrix) != ncol(cov_matrix)) {
+    stop("cov_matrix must be a square matrix.")
+  }
+  if (NROW(w) != nrow(cov_matrix)) {
+    stop("w must have one weight for each row of cov_matrix.")
   }
   cov_composite <- t(w) %*% cov_matrix %*% w
   if (correlation) stats::cov2cor(cov_composite) else cov_composite
@@ -254,6 +267,15 @@ multivariate_ci <- function(
       "multivariate_ci(ci_level)"
     )
     ci_level <- ci
+  }
+  check_between(rxx, "rxx")
+  check_between(ci_level, "ci_level")
+  if (!(length(rxx) %in% c(1, length(x)))) {
+    stop("rxx must be a single value or have one value for each element of x.")
+  }
+  if (!is.matrix(cov_matrix) || nrow(cov_matrix) != ncol(cov_matrix) ||
+      nrow(cov_matrix) != length(x)) {
+    stop("cov_matrix must be a square matrix with one row for each element of x.")
   }
 
   cov_true <- `diag<-`(cov_matrix, rxx * diag(cov_matrix))
@@ -402,9 +424,8 @@ rpi <- function(
     lifecycle::deprecate_warn("0.2.0", "rpi(mu)", "rpi(refw)")
     refw <- mu
   }
-  if (any(criterion >= 1 | criterion <= 0)) {
-    stop("criterion must be between 0 and 1, exclusive.")
-  }
+  check_between(criterion, "criterion")
+  check_positive(scale, "scale")
   if (reverse) {
     r <- (1 + exp(log((1 - criterion) / criterion) + (w - refw) / scale))^-1
   } else {
@@ -788,6 +809,13 @@ difference_score <- function(
     )
     ci_level <- ci
   }
+  check_between(rxx, "rxx")
+  check_between(ryy, "ryy")
+  check_between(rxy, "rxy", lower = -1)
+  check_between(ci_level, "ci_level")
+  check_positive(sigma_x, "sigma_x")
+  check_positive(sigma_y, "sigma_y")
+  check_tails(tails)
   # Difference score
   d <- x - y
   # variance of difference score
@@ -971,6 +999,8 @@ composite_score <- function(
   if (length(sigma_composite) != 1) {
     stop("sigma_composite must be a vector of length 1.")
   }
+  check_positive(sigma_x, "sigma_x")
+  check_positive(sigma_composite, "sigma_composite")
   if (is.null(w)) {
     w <- rep(1, length(x))
   }
@@ -1016,9 +1046,8 @@ p_true_score_less_than_threshold <- function(
   mu = 100,
   sigma = 15
 ) {
-  if (any(rxx >= 1 | rxx <= 0)) {
-    stop("rxx must be between 0 and 1, exclusive.")
-  }
+  check_between(rxx, "rxx")
+  check_positive(sigma, "sigma")
   # Standard error of the estimate in the prediction of T
   see <- sigma * sqrt(rxx - rxx^2)
   # Expected value of true score
