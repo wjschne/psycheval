@@ -35,7 +35,7 @@ For a new exported function:
 - [ ] Return value follows [RET](#return-values); a new class gets `format()` and `print()` methods
 - [ ] Documentation follows [DOC](#documentation): title, statistical assumptions, ranges and units in `@param`, structure in `@return`, `@references` for published formulas, `@export`, runnable `@examples`
 - [ ] Tests in `tests/testthat/` ([TEST](#tests)), including a hand-checked numeric result
-- [ ] Listed in `_pkgdown.yml` reference section, if one exists
+- [ ] Listed in the right section of the `_pkgdown.yml` reference index (`pkgdown::check_pkgdown()` reports topics that are missing)
 - [ ] NEWS.md entry under the development version ([NEWS](#news))
 - [ ] `devtools::document()` run, so `NAMESPACE` and `man/` are current
 - [ ] If the function belongs in the README, add it to `README.Rmd` and re-knit ([DOC-5](#documentation))

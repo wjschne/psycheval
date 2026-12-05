@@ -42,7 +42,7 @@ Last reviewed: 2026-12-03
 - [x] Rename the arguments of `rpi()` to `w` and `refw` (row 1; done 2026-12-05, with `x` and `mu` deprecated)
 - [x] Decide the remaining open inconsistency found by `test-conventions.R` (row 2; done 2026-12-05: `composite_iq_shiny()` is tested with the install prompt and `shiny::runGitHub()` mocked, TEST-2 has no exemptions, and the "Open inconsistencies" table is empty)
 - [x] Check inputs in every exported function (ARG-7; done 2026-12-05: helpers in `R/checks.R`, an `expect_error()` test for each check, and a conventions test that `rxx`, `ryy`, and `ci_level` reject 95)
-- [ ] Group the reference index in `_pkgdown.yml` (standard scores, composites, differences, conditional distributions, W scores, stability)
+- [x] Group the reference index in `_pkgdown.yml` (done 2026-12-05: standard scores, composites, difference scores, conditional distributions, W scores, stability, package)
 
 ## Backlog
 

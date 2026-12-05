@@ -6,3 +6,40 @@ template:
     bg: "#e4e9f7"
     fg: "#2b3040"
 
+
+reference:
+- title: Standard scores
+  desc: Rescale observed scores and compute their true-score properties.
+  contents:
+  - standard_score
+  - x2standard
+  - p_true_score_less_than_threshold
+- title: Composites
+  desc: Combine subtest scores into composite scores.
+  contents:
+  - composite_score
+  - composite_covariance
+  - composite_iq_shiny
+- title: Difference scores
+  desc: Reliability, significance, and prevalence of differences between two scores.
+  contents:
+  - difference_score
+- title: Conditional distributions
+  desc: Means, covariances, and confidence intervals conditioned on observed scores.
+  contents:
+  - conditional_covariance
+  - multivariate_ci
+- title: W scores
+  desc: Convert W scores to probabilities, logits, and relative proficiency indexes.
+  contents:
+  - w2p
+  - w2logit
+  - logit2w
+  - rpi
+- title: Stability
+  desc: Expected test-retest stability of IQ scores.
+  contents:
+  - estimated_stability
+- title: Package
+  contents:
+  - psycheval-package
