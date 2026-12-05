@@ -218,6 +218,6 @@ exported arguments follows ARG-9.
 
 | # | Rule | Where | Departure |
 |---|------|-------|-----------|
-| 8 | CODE-5 | `rpi()`, `p_true_score_less_than_threshold()` | Range-check messages differ: `rpi()` says "exclusive" with no period, and `p_true_score_less_than_threshold()` says "exclusively." |
 | 9 | RET-3 | `difference_score()`, `conditional_covariance()` | Return unclassed lists with no `print()` method (see the backlog in `dev/priorities.md`). |
 | 10 | ARG-3 | `difference_score()` | The reliability of the difference score is returned as `r_dd`, while reliabilities elsewhere are `rxx` and `ryy` (it would be `rdd`). Renaming it would break code that reads `$r_dd`. |
+| 11 | CODE-5 | `standard_score` validator, `conditional_covariance()` | The validator messages (`"@rxx must be a single value between 0 and 1"`, and the `@sigma` and `@ci_level` ones) have no period; S7 shows them as bullets, so the rule may need an exception for validators. The "variables in x are not in cov_matrix: ..." error ends with a list of names and no period. |

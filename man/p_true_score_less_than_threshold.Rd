@@ -11,7 +11,7 @@ p_true_score_less_than_threshold(x, threshold, rxx, mu = 100, sigma = 15)
 
 \item{threshold}{threshold score}
 
-\item{rxx}{reliability coefficient (must be between 0 and 1, exclusively)}
+\item{rxx}{reliability coefficient (must be between 0 and 1, exclusive)}
 
 \item{mu}{population mean (default = 100)}
 

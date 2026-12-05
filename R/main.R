@@ -391,7 +391,7 @@ rpi <- function(
   interpretation = FALSE
 ) {
   if (any(criterion >= 1 | criterion <= 0)) {
-    stop("criterion must be between 0 and 1, exclusive")
+    stop("criterion must be between 0 and 1, exclusive.")
   }
   if (reverse) {
     r <- (1 + exp(log((1 - criterion) / criterion) + (x - mu) / scale))^-1
@@ -865,7 +865,7 @@ composite_score <- function(
 #'
 #' @param x observed score
 #' @param threshold threshold score
-#' @param rxx reliability coefficient (must be between 0 and 1, exclusively)
+#' @param rxx reliability coefficient (must be between 0 and 1, exclusive)
 #' @param mu population mean (default = 100)
 #' @param sigma population standard deviation (default = 15)
 #'
@@ -892,7 +892,7 @@ p_true_score_less_than_threshold <- function(
   sigma = 15
 ) {
   if (any(rxx >= 1 | rxx <= 0)) {
-    stop("rxx must be between 0 and 1, exclusively.")
+    stop("rxx must be between 0 and 1, exclusive.")
   }
   # Standard error of the estimate in the prediction of T
   see <- sigma * sqrt(rxx - rxx^2)

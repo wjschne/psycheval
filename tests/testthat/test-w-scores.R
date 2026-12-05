@@ -28,7 +28,11 @@ test_that("rpi matches hand calculations", {
   # logistic(logit(.25) + log(9)) = logistic(log(3)) = .75
   expect_equal(as.vector(rpi(520, 500, criterion = .25)), .75)
   expect_length(rpi(c(540, 520), 500, criterion = c(.9, .8)), 2)
-  expect_error(rpi(500, criterion = 1), "criterion must be between 0 and 1")
+  expect_error(
+    rpi(500, criterion = 1),
+    "criterion must be between 0 and 1, exclusive.",
+    fixed = TRUE
+  )
 })
 
 test_that("rpi prints and formats correctly", {

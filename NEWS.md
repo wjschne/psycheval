@@ -11,6 +11,7 @@
 * `difference_score()` no longer has default reliabilities, because every result depends on them. Calls that omit `rxx` or `ryy` still use .90 but give a deprecation warning.
 * `x2standard()` now defaults to `rxx = .90` (was .95), matching `standard_score()`. This changes the estimated true scores and confidence intervals of results that relied on the default; the converted scores are unchanged.
 * `w2p()` no longer has a default for `w`, matching `logit2w()` and `w2logit()`. Calls that omit it still use 500 but give a deprecation warning.
+* The range-check errors in `rpi()` and `p_true_score_less_than_threshold()` now use the same wording ("... must be between 0 and 1, exclusive.").
 
 # psycheval 0.1.2
 
