@@ -17,8 +17,8 @@ Last reviewed: 2026-12-03
 - [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). The table was started 2026-12-03 and none of its rows have been decided yet.
 - [ ] Add a NEWS.md entry for every user-visible change (check `git log` since the last release)
 - [ ] `devtools::document()`, then `devtools::check()` with no errors, warnings, or notes
-- [ ] `devtools::spell_check()` (create `inst/WORDLIST` and add legitimate words)
-- [ ] `urlchecker::url_check()`
+- [x] `devtools::spell_check()` (create `inst/WORDLIST` and add legitimate words) (done 2026-12-05: no typos; `inst/WORDLIST` created and `Language: en-US` added to DESCRIPTION; rerun before release)
+- [x] `urlchecker::url_check()` (done 2026-12-05: all 8 URLs correct; rerun before release)
 - [ ] Re-knit the README (`README.Rmd` to `README.md`; the pre-commit hook blocks commits when `README.md` is older) and rebuild the pkgdown site
 - [ ] Update `cran-comments.md` and the version in `DESCRIPTION`
 - [ ] `devtools::check_win_devel()` and `rhub::rhub_check()` (Mac, Linux, Windows)

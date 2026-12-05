@@ -508,13 +508,13 @@ print.rpi <- function(x, ...) {
 #'   summary; use `$` or `unclass()` to get the elements) with the conditional
 #'   means and covariance matrix:
 #' \itemize{
-#'   \item `mu_conditional` - The means of the outcome variables conditioned on the values of the predictors in vector x.
-#'   \item `cov_conditional` - The covariance matrix of the outcome variables conditioned on the values of the predictors in vector x.
-#'   \item `descriptives_conditional` - A data frame of means and standard deviations of the outcome variables conditioned on the values of the predictors in vector x.
-#'   \item `x` - The predictor scores from the x parameter
-#'   \item `cov_matrix` - The unconditional covariance matrix from the cov_matrix parameter
+#'   \item `mu_conditional` - The means of the outcome variables conditioned on the values of the predictors in `x`.
+#'   \item `cov_conditional` - The covariance matrix of the outcome variables conditioned on the values of the predictors in `x`.
+#'   \item `descriptives_conditional` - A data frame of means and standard deviations of the outcome variables conditioned on the values of the predictors in `x`.
+#'   \item `x` - The predictor scores from the `x` argument
+#'   \item `cov_matrix` - The unconditional covariance matrix from the `cov_matrix` argument
 #'   \item `mu` - A named vector of unconditional means
-#'   \item `beta` - Regression coefficients for finding mu_conditional
+#'   \item `beta` - Regression coefficients for finding `mu_conditional`
 #' }
 #' @export
 #'
@@ -1241,10 +1241,11 @@ estimated_stability <- function(
 #' (<https://github.com/wjschne/compositeiq>) via [shiny::runGitHub()]. An
 #' internet connection is required.
 #'
-#' The app needs the following packages: shiny, bsicons, reactable, shinyjs,
-#' dplyr, stringr, tibble, readr, bslib, scales, brand.yml, lubridate,
-#' htmltools, purrr, shinyvalidate, tidyr, fresh, unusualprofile, ggplot2,
-#' ggtext, distributional, ggdist, writexl, readxl, ggnormalviolin, and ragg.
+#' The app needs the following packages: `shiny`, `bsicons`, `reactable`,
+#' `shinyjs`, `dplyr`, `stringr`, `tibble`, `readr`, `bslib`, `scales`,
+#' `brand.yml`, `lubridate`, `htmltools`, `purrr`, `shinyvalidate`, `tidyr`,
+#' `fresh`, `unusualprofile`, `ggplot2`, `ggtext`, `distributional`,
+#' `ggdist`, `writexl`, `readxl`, `ggnormalviolin`, and `ragg`.
 #' If any are missing, the user is asked for permission before they are
 #' installed.
 #'

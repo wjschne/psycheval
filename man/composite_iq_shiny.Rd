@@ -19,10 +19,11 @@ Downloads and runs the Composite IQ shiny app from GitHub
 internet connection is required.
 }
 \details{
-The app needs the following packages: shiny, bsicons, reactable, shinyjs,
-dplyr, stringr, tibble, readr, bslib, scales, brand.yml, lubridate,
-htmltools, purrr, shinyvalidate, tidyr, fresh, unusualprofile, ggplot2,
-ggtext, distributional, ggdist, writexl, readxl, ggnormalviolin, and ragg.
+The app needs the following packages: \code{shiny}, \code{bsicons}, \code{reactable},
+\code{shinyjs}, \code{dplyr}, \code{stringr}, \code{tibble}, \code{readr}, \code{bslib}, \code{scales},
+\code{brand.yml}, \code{lubridate}, \code{htmltools}, \code{purrr}, \code{shinyvalidate}, \code{tidyr},
+\code{fresh}, \code{unusualprofile}, \code{ggplot2}, \code{ggtext}, \code{distributional},
+\code{ggdist}, \code{writexl}, \code{readxl}, \code{ggnormalviolin}, and \code{ragg}.
 If any are missing, the user is asked for permission before they are
 installed.
 }

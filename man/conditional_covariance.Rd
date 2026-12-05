@@ -20,13 +20,13 @@ A list of class \code{conditional_covariance} (it prints as a short
 summary; use \code{$} or \code{unclass()} to get the elements) with the conditional
 means and covariance matrix:
 \itemize{
-\item \code{mu_conditional} - The means of the outcome variables conditioned on the values of the predictors in vector x.
-\item \code{cov_conditional} - The covariance matrix of the outcome variables conditioned on the values of the predictors in vector x.
-\item \code{descriptives_conditional} - A data frame of means and standard deviations of the outcome variables conditioned on the values of the predictors in vector x.
-\item \code{x} - The predictor scores from the x parameter
-\item \code{cov_matrix} - The unconditional covariance matrix from the cov_matrix parameter
+\item \code{mu_conditional} - The means of the outcome variables conditioned on the values of the predictors in \code{x}.
+\item \code{cov_conditional} - The covariance matrix of the outcome variables conditioned on the values of the predictors in \code{x}.
+\item \code{descriptives_conditional} - A data frame of means and standard deviations of the outcome variables conditioned on the values of the predictors in \code{x}.
+\item \code{x} - The predictor scores from the \code{x} argument
+\item \code{cov_matrix} - The unconditional covariance matrix from the \code{cov_matrix} argument
 \item \code{mu} - A named vector of unconditional means
-\item \code{beta} - Regression coefficients for finding mu_conditional
+\item \code{beta} - Regression coefficients for finding \code{mu_conditional}
 }
 }
 \description{
