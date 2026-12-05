@@ -14,6 +14,7 @@
 * `w2p()` no longer has a default for `w`, matching `logit2w()` and `w2logit()`. Calls that omit it still use 500 but give a deprecation warning.
 * `difference_score()` and `conditional_covariance()` now return classed lists (`difference_score` and `conditional_covariance`) that print as short summaries. The elements are unchanged and still available with `$`; use `unclass()` to see the full list.
 * The range-check errors in `rpi()` and `p_true_score_less_than_threshold()` now use the same wording ("... must be between 0 and 1, exclusive.").
+* Internal changes only: `composite_iq_shiny()` now has tests, which mock the install prompt and the app launch.
 
 # psycheval 0.1.2
 

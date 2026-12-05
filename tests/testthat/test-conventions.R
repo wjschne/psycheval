@@ -189,14 +189,10 @@ test_that("tests use testthat edition 3, one file per topic (TEST-1)", {
 })
 
 test_that("every exported function has a test (TEST-2)", {
-  exempt <- c(
-    # Launches an interactive Shiny app (open inconsistency row 2)
-    "composite_iq_shiny"
-  )
   files <- list.files(testthat::test_path(), pattern = "^test-.*\\.R$", full.names = TRUE)
   files <- files[basename(files) != "test-conventions.R"]
   code <- paste(unlist(lapply(files, readLines, warn = FALSE)), collapse = "\n")
-  for (f in setdiff(exported_functions, exempt)) {
+  for (f in exported_functions) {
     expect_true(
       grepl(paste0("\\b", f, "\\("), code),
       label = paste0(f, "() is called in a test file")

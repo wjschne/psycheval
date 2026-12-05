@@ -1229,7 +1229,6 @@ estimated_stability <- function(
 #'   composite_iq_shiny()
 #' }
 composite_iq_shiny <- function(launch.browser = TRUE) {
-  # nocov start
   pkgs <- c(
     "shiny",
     "bsicons",
@@ -1258,8 +1257,7 @@ composite_iq_shiny <- function(launch.browser = TRUE) {
     "ggnormalviolin",
     "ragg"
   )
-  installed <- vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)
-  need <- pkgs[!installed]
+  need <- missing_packages(pkgs)
 
   if (length(need) > 0) {
     msg <- paste0(
@@ -1267,7 +1265,7 @@ composite_iq_shiny <- function(launch.browser = TRUE) {
       paste(need, collapse = ", "),
       "."
     )
-    if (!interactive()) {
+    if (!is_interactive()) {
       stop(msg, " Please install them and try again.", call. = FALSE)
     }
     response <- utils::askYesNo(paste0(msg, " Install them now?"))
@@ -1283,4 +1281,15 @@ composite_iq_shiny <- function(launch.browser = TRUE) {
     username = "wjschne",
     launch.browser = launch.browser
   )
-} # nocov end
+}
+
+# Packages in `pkgs` that are not installed. Internal, so tests can mock it
+# instead of depending on which packages the test machine has.
+missing_packages <- function(pkgs) {
+  installed <- vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)
+  unname(pkgs[!installed])
+}
+
+# interactive(), wrapped so tests can mock it: devtools::test() run from the
+# console is interactive, and would otherwise stop at the install prompt.
+is_interactive <- function() interactive()

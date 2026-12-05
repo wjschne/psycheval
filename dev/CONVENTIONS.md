@@ -178,7 +178,12 @@ For a new exported function:
 * **TEST-1.** Tests use testthat edition 3 and live in `tests/testthat/`,
   one file per topic (for example, `test-standard-score.R`,
   `test-w-scores.R`).
-* **TEST-2.** Every exported function has at least one test.
+* **TEST-2.** Every exported function has at least one test, with no
+  exemptions. A function that launches an app, prompts the user, or installs
+  packages is tested with those side effects mocked by
+  `testthat::local_mocked_bindings()` (`test-shiny-app.R`). Base functions
+  such as `interactive()` cannot be mocked directly, so the code calls an
+  internal wrapper (`is_interactive()`) that can be. Decided 2026-12-05.
 * **TEST-3.** Numeric results are checked against values worked out by hand
   or from a published source, with a comment that shows the calculation or
   cites the source.
@@ -238,4 +243,6 @@ exported arguments follows ARG-9.
 
 | # | Rule | Where | Departure |
 |---|------|-------|-----------|
-| 2 | TEST-2 | `composite_iq_shiny()` | Has no test, because it launches an interactive Shiny app. Either add a test that does not launch the app or exempt interactive functions in TEST-2. Found while writing `test-conventions.R` (2026-12-05), which exempts it. |
+
+None at the moment (the last row, a test for `composite_iq_shiny()`, was
+resolved 2026-12-05).
