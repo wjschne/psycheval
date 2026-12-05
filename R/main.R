@@ -355,17 +355,19 @@ w2logit <- function(w, refw = 500) {
 
 #' Convert ability (in W scores by default) to relative proficiency index
 #'
-#' @param x numeric vector of ability scores
-#' @param mu numeric vector of ability scores of reference group
+#' @param w numeric vector of ability scores (W scores unless `scale` is
+#'   changed)
+#' @param refw numeric vector of ability scores of the reference group
 #' @param scale numeric vector of scaling factors (the number of ability units
-#'   per logit). The default value (`20 / log(9)`) assumes that `x` and `mu`
+#'   per logit). The default value (`20 / log(9)`) assumes that `w` and `refw`
 #'   are W scores.
 #' @param criterion numeric proficiency criterion (between 0 and 1, exclusive)
 #' @param reverse logical. If `TRUE`, the criterion refers to the
 #' proficiency of the person instead of the proficiency of the peer
-#' group. In other words, the roles of `x` and `mu` are reversed.
+#' group. In other words, the roles of `w` and `refw` are reversed.
 #' @param interpretation If `TRUE`, the print method provides an
 #'   interpretation of the relative proficiency.
+#' @param x,mu `r lifecycle::badge("deprecated")` Use `w` and `refw` instead.
 #'
 #' @return A numeric vector of probabilities with class `rpi` and attributes
 #'   `criterion`, `reverse`, `interpretation`, and `scale`
@@ -375,28 +377,38 @@ w2logit <- function(w, refw = 500) {
 #' # What is the probability a person with a W score of 540 can pass
 #' # an item that a person with a 500 W score can pass with a
 #' # probability of .90?
-#' rpi(x = 540, mu = 500, criterion = .9)
+#' rpi(w = 540, refw = 500, criterion = .9)
 #' # Same as above but with an interpretive statement
-#' rpi(x = 540, mu = 500, criterion = .9, interpretation = TRUE)
+#' rpi(w = 540, refw = 500, criterion = .9, interpretation = TRUE)
 #' # When a person with a W score of 540 has a .9 probability of
 #' # passing an item, what is the probability that a person with a W
 #' # score of 500 will pass it?
-#' rpi(x = 540, mu = 500, criterion = .9, reverse = TRUE, interpretation = TRUE)
+#' rpi(w = 540, refw = 500, criterion = .9, reverse = TRUE, interpretation = TRUE)
 rpi <- function(
-  x,
-  mu = 500,
+  w,
+  refw = 500,
   scale = 20 / log(9),
   criterion = .9,
   reverse = FALSE,
-  interpretation = FALSE
+  interpretation = FALSE,
+  x = deprecated(),
+  mu = deprecated()
 ) {
+  if (lifecycle::is_present(x)) {
+    lifecycle::deprecate_warn("0.2.0", "rpi(x)", "rpi(w)")
+    w <- x
+  }
+  if (lifecycle::is_present(mu)) {
+    lifecycle::deprecate_warn("0.2.0", "rpi(mu)", "rpi(refw)")
+    refw <- mu
+  }
   if (any(criterion >= 1 | criterion <= 0)) {
     stop("criterion must be between 0 and 1, exclusive.")
   }
   if (reverse) {
-    r <- (1 + exp(log((1 - criterion) / criterion) + (x - mu) / scale))^-1
+    r <- (1 + exp(log((1 - criterion) / criterion) + (w - refw) / scale))^-1
   } else {
-    r <- (1 + exp(-(log(criterion / (1 - criterion)) + (x - mu) / scale)))^-1
+    r <- (1 + exp(-(log(criterion / (1 - criterion)) + (w - refw) / scale)))^-1
   }
 
   class(r) <- c("rpi", class(r))

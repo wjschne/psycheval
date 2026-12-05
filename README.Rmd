@@ -254,7 +254,7 @@ When a typical same-age peer with an ability of W = 500 has a .90 probability of
 
 ```{r}
 #| label: rpi
-rpi(x = 520, mu = 500)
+rpi(w = 520, refw = 500)
 ```
 
 
@@ -262,7 +262,7 @@ Flipping the previous question, when a person with ability of W = 520 has a .90 
 
 ```{r}
 #| label: rpireverse
-rpi(x = 520, mu = 500, reverse = TRUE)
+rpi(w = 520, refw = 500, reverse = TRUE)
 ```
 
 
@@ -270,5 +270,5 @@ Criteria other than .9 proficiency are also possible. For example, when a typica
 
 ```{r}
 #| label: grpi
-rpi(x = 520, mu = 500, criterion = .25)
+rpi(w = 520, refw = 500, criterion = .25)
 ```

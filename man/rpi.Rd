@@ -5,31 +5,36 @@
 \title{Convert ability (in W scores by default) to relative proficiency index}
 \usage{
 rpi(
-  x,
-  mu = 500,
+  w,
+  refw = 500,
   scale = 20/log(9),
   criterion = 0.9,
   reverse = FALSE,
-  interpretation = FALSE
+  interpretation = FALSE,
+  x = deprecated(),
+  mu = deprecated()
 )
 }
 \arguments{
-\item{x}{numeric vector of ability scores}
+\item{w}{numeric vector of ability scores (W scores unless \code{scale} is
+changed)}
 
-\item{mu}{numeric vector of ability scores of reference group}
+\item{refw}{numeric vector of ability scores of the reference group}
 
 \item{scale}{numeric vector of scaling factors (the number of ability units
-per logit). The default value (\code{20 / log(9)}) assumes that \code{x} and \code{mu}
+per logit). The default value (\code{20 / log(9)}) assumes that \code{w} and \code{refw}
 are W scores.}
 
 \item{criterion}{numeric proficiency criterion (between 0 and 1, exclusive)}
 
 \item{reverse}{logical. If \code{TRUE}, the criterion refers to the
 proficiency of the person instead of the proficiency of the peer
-group. In other words, the roles of \code{x} and \code{mu} are reversed.}
+group. In other words, the roles of \code{w} and \code{refw} are reversed.}
 
 \item{interpretation}{If \code{TRUE}, the print method provides an
 interpretation of the relative proficiency.}
+
+\item{x, mu}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{w} and \code{refw} instead.}
 }
 \value{
 A numeric vector of probabilities with class \code{rpi} and attributes
@@ -42,11 +47,11 @@ Convert ability (in W scores by default) to relative proficiency index
 # What is the probability a person with a W score of 540 can pass
 # an item that a person with a 500 W score can pass with a
 # probability of .90?
-rpi(x = 540, mu = 500, criterion = .9)
+rpi(w = 540, refw = 500, criterion = .9)
 # Same as above but with an interpretive statement
-rpi(x = 540, mu = 500, criterion = .9, interpretation = TRUE)
+rpi(w = 540, refw = 500, criterion = .9, interpretation = TRUE)
 # When a person with a W score of 540 has a .9 probability of
 # passing an item, what is the probability that a person with a W
 # score of 500 will pass it?
-rpi(x = 540, mu = 500, criterion = .9, reverse = TRUE, interpretation = TRUE)
+rpi(w = 540, refw = 500, criterion = .9, reverse = TRUE, interpretation = TRUE)
 }

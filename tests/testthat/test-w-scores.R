@@ -47,3 +47,11 @@ test_that("the W scale is defined consistently (ARG-6)", {
   expect_equal(psycheval:::w_units_per_logit, 20 / log(9))
   expect_equal(eval(formals(rpi)$scale), psycheval:::w_units_per_logit)
 })
+
+test_that("rpi still accepts x and mu with a warning (ARG-9)", {
+  expected <- rpi(w = 520, refw = 480, criterion = .8)
+  lifecycle::expect_deprecated(old <- rpi(x = 520, refw = 480, criterion = .8))
+  expect_equal(old, expected)
+  lifecycle::expect_deprecated(old <- rpi(520, mu = 480, criterion = .8))
+  expect_equal(old, expected)
+})

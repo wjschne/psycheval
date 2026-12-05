@@ -115,14 +115,14 @@ test_that("reliability and confidence-level defaults are consistent (ARG-3, ARG-
   expect_false(has_default("difference_score", "ryy"), label = "difference_score(ryy) has a default")
 })
 
-test_that("W-score functions take refw = 500 (ARG-6)", {
-  exempt <- c(
-    # Uses mu for the reference ability (open inconsistency row 1)
-    "rpi"
-  )
+test_that("W-score functions take w and refw = 500 (ARG-1, ARG-6)", {
   w_functions <- c("w2p", "logit2w", "w2logit", "rpi")
-  for (f in setdiff(w_functions, exempt)) {
+  for (f in w_functions) {
     expect_equal(default_text(f, "refw"), "500", label = paste0(f, "(refw)"))
+  }
+  # W scores are the main input w (ARG-1); logit2w() takes logits
+  for (f in c("w2p", "w2logit", "rpi")) {
+    expect_equal(names(fmls[[f]])[1], "w", label = paste0("first argument of ", f, "()"))
   }
 })
 

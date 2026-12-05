@@ -12,8 +12,8 @@ entries, and reviews can refer to.
   (added 2026-12-05). Prefer adding a check over adding prose. Checked:
   ARG-1 (main input first, no default), ARG-2 (`mu_x = mu`, `sigma = 15`),
   ARG-3 and ARG-4 (retired names only as deprecated arguments; `rxx`,
-  `ci_level` defaults), ARG-5 (`sigma` is never a matrix), ARG-6 (`refw =
-  500`), ARG-9 (deprecated arguments last and documented), ARG-10 (`digits`
+  `ci_level` defaults), ARG-5 (`sigma` is never a matrix), ARG-6 (`w` and
+  `refw = 500`), ARG-9 (deprecated arguments last and documented), ARG-10 (`digits`
   only as a deprecated argument), RET-3 (`print()` methods have `format()`
   methods), DOC-2 (title, `@return`, `@examples`, every argument documented),
   DOC-3 (no `\dontrun{}`), TEST-1, TEST-2, CODE-3, and CODE-6. A known
@@ -85,7 +85,8 @@ For a new exported function:
   copy is the default of `scale` in `rpi()`, kept so its usage line is
   readable, and a test checks that the two match. Functions
   that allow other scales take a `scale` argument in ability units per logit
-  (as in `rpi()`).
+  (as in `rpi()`) and keep the names `w` and `refw`. Decided 2026-12-05
+  (`x` and `mu` in `rpi()` were deprecated).
 * **ARG-7.** Probabilities, proportions, and criteria are between 0 and 1.
   Range checks use `any()` so that vector inputs work (`if (any(rxx <= 0 | rxx >= 1))`).
 * **ARG-8.** Functions that match variables across inputs do so by name:
@@ -237,5 +238,4 @@ exported arguments follows ARG-9.
 
 | # | Rule | Where | Departure |
 |---|------|-------|-----------|
-| 1 | ARG-1, ARG-6 | `rpi()` | Takes the W score as `x` and the reference ability as `mu` (default 500), where the other W-score functions use `w` and `refw`. Renaming follows ARG-9. Found while writing `test-conventions.R` (2026-12-05), which exempts it. |
 | 2 | TEST-2 | `composite_iq_shiny()` | Has no test, because it launches an interactive Shiny app. Either add a test that does not launch the app or exempt interactive functions in TEST-2. Found while writing `test-conventions.R` (2026-12-05), which exempts it. |

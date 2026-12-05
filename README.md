@@ -321,7 +321,7 @@ that a person with ability of W = 520 will answer the question
 correctly?
 
 ``` r
-rpi(x = 520, mu = 500)
+rpi(w = 520, refw = 500)
 #> [1] 0.9878
 ```
 
@@ -331,7 +331,7 @@ probability that a typical same-age peer with an ability of W = 500 will
 answer the question correctly?
 
 ``` r
-rpi(x = 520, mu = 500, reverse = TRUE)
+rpi(w = 520, refw = 500, reverse = TRUE)
 #> [1] 0.5
 ```
 
@@ -341,6 +341,6 @@ of answering a question correctly, what is the probability that a person
 with ability of W = 520 will answer the question correctly?
 
 ``` r
-rpi(x = 520, mu = 500, criterion = .25)
+rpi(w = 520, refw = 500, criterion = .25)
 #> [1] 0.75
 ```
