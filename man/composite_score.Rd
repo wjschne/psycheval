@@ -31,7 +31,8 @@ deviation for all subtests)}
 \item{w}{Vector of weights (defaults to equal weights)}
 }
 \value{
-A single composite score
+A single number: the composite score, on a scale with mean
+\code{mu_composite} and standard deviation \code{sigma_composite}
 }
 \description{
 Computes a standardized weighted composite of subtest scores, rescaled to

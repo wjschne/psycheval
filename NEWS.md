@@ -1,5 +1,6 @@
-# psycheval (development version)
+# psycheval 0.2.0
 
+* First version on CRAN.
 * Argument names are now consistent across functions. The old names still work but give a deprecation warning:
   * `multivariate_ci()`: `r_xx` is now `rxx`, `sigma` is now `cov_matrix`, and `ci` is now `ci_level`.
   * `difference_score()`: `r_xx`, `r_yy`, and `r_xy` are now `rxx`, `ryy`, and `rxy`, and `ci` is now `ci_level`.
@@ -19,7 +20,7 @@
 
 # psycheval 0.1.2
 
-* Initial CRAN submission.
+* First version submitted to CRAN (not released there).
 * Added `standard_score()` S7 class, `estimated_stability()`, and `composite_iq_shiny()`.
 * `x2standard()` now returns a `standard_score` object and keeps the `rxx` and `ci_level` of a `standard_score` input.
 * `rpi()` objects now print correctly, and interpretations show probabilities to two decimals.

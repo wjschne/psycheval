@@ -25,7 +25,9 @@
 #' @param digits `r lifecycle::badge("deprecated")` Use `accuracy` instead
 #'   (`digits = 2` is `accuracy = .01`).
 #'
-#' @return a [standard_score] object
+#' @return A [standard_score] object: a numeric vector of the scores rescaled
+#'   to the new metric, with properties such as the confidence interval
+#'   (`ci`), estimated true score, and percentile rank (read them with `@`)
 #' @export
 #' @examples
 #' x2standard(13, mu_x = 10, sigma_x = 3)
@@ -329,7 +331,8 @@ w_units_per_logit <- 20 / log(9)
 #'   warning)
 #' @param refw item difficulty in W-score units
 #'
-#' @return numeric vector of probabilities
+#' @return A numeric vector of probabilities (between 0 and 1) that a person
+#'   with ability `w` answers an item of difficulty `refw` correctly
 #' @export
 #'
 #' @examples
@@ -351,7 +354,8 @@ w2p <- function(w, refw = 500) {
 #' @param logit numeric vector of logits
 #' @param refw numeric vector of reference W scores
 #'
-#' @return numeric vector of W scores
+#' @return A numeric vector of W scores, one for each value of `logit`. A
+#'   logit of 0 corresponds to a W score of `refw`.
 #' @export
 #'
 #' @examples
@@ -366,7 +370,8 @@ logit2w <- function(logit, refw = 500) {
 #' @param w numeric vector of W scores
 #' @param refw numeric vector of reference W scores
 #'
-#' @return numeric vector of logits
+#' @return A numeric vector of logits, one for each value of `w`. Positive
+#'   values mean that `w` is above `refw`.
 #' @export
 #'
 #' @examples
@@ -955,7 +960,8 @@ print.difference_score <- function(x, ...) {
 #' @param sigma_composite Composite standard deviation
 #' @param w Vector of weights (defaults to equal weights)
 #'
-#' @return A single composite score
+#' @return A single number: the composite score, on a scale with mean
+#'   `mu_composite` and standard deviation `sigma_composite`
 #' @export
 #'
 #' @examples
@@ -1024,7 +1030,8 @@ composite_score <- function(
 #' @param mu population mean (default = 100)
 #' @param sigma population standard deviation (default = 15)
 #'
-#' @return A vector of probabilities
+#' @return A numeric vector of probabilities (between 0 and 1) that the true
+#'   score is less than `threshold`, given the observed score `x`
 #' @export
 #'
 #' @examples

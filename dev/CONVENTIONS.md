@@ -179,7 +179,10 @@ For a new exported function:
   `--no-verify`.
 * **DOC-6.** Function names, package names, and arguments are in backticks in
   prose. Package and software names in DESCRIPTION are in single quotes, and
-  URLs are in angle brackets (CRAN rules).
+  URLs are in angle brackets (CRAN rules). References in the DESCRIPTION
+  description read: authors (year) "Title" `<doi:...>` or `<https:...>`,
+  with no space after `doi:`. The description does not start with
+  "Functions for".
 * **DOC-7.** New words that the spell checker flags go in `inst/WORDLIST`.
 
 ## Tests

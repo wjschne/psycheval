@@ -48,7 +48,9 @@ of \code{x} is used.}
 (\code{digits = 2} is \code{accuracy = .01}).}
 }
 \value{
-a \link{standard_score} object
+A \link{standard_score} object: a numeric vector of the scores rescaled
+to the new metric, with properties such as the confidence interval
+(\code{ci}), estimated true score, and percentile rank (read them with \code{@})
 }
 \description{
 Linearly rescales scores to a new mean and standard deviation and returns

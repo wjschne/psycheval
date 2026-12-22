@@ -6,7 +6,7 @@
 \alias{psycheval-package}
 \title{psycheval: Psychometric Tools for Individual Psychological Evaluations}
 \description{
-Functions for psychometric calculations used in individual psychological evaluations, including standard score conversions, confidence intervals for true scores, composite scores and their covariances, difference score reliability and significance, conditional means and covariances, W score and relative proficiency index conversions, and estimated stability coefficients. The package accompanies the 'Individual Psychometrics' online textbook \url{https://individual-psychometrics.rbind.io/}.
+Performs psychometric calculations used in individual psychological evaluations, including standard score conversions, confidence intervals for true scores, composite scores and their covariances, difference score reliability and significance, conditional means and covariances, W score and relative proficiency index conversions, and estimated stability coefficients. The methods are explained in the online textbook that the package accompanies, Schneider (2026) "Individual Psychometrics" \url{https://individual-psychometrics.rbind.io/}. Stability coefficients are estimated with the model from Breit, Scherrer, Tucker-Drob, and Preckel (2024) "The stability of cognitive abilities: A meta-analytic review of longitudinal studies" \doi{10.1037/bul0000425}.
 }
 \seealso{
 Useful links:

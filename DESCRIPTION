@@ -1,21 +1,25 @@
 Package: psycheval
 Type: Package
 Title: Psychometric Tools for Individual Psychological Evaluations
-Version: 0.1.2
+Version: 0.2.0
 Authors@R: 
     person(given = "W. Joel",
            family = "Schneider",
            role = c("aut", "cre"),
            email = "w.joel.schneider@gmail.com",
            comment = c(ORCID = "0000-0002-8393-5316"))
-Description: Functions for psychometric calculations used in individual
+Description: Performs psychometric calculations used in individual
     psychological evaluations, including standard score conversions,
     confidence intervals for true scores, composite scores and their
     covariances, difference score reliability and significance, conditional
     means and covariances, W score and relative proficiency index
-    conversions, and estimated stability coefficients. The package
-    accompanies the 'Individual Psychometrics' online textbook
-    <https://individual-psychometrics.rbind.io/>.
+    conversions, and estimated stability coefficients. The methods are
+    explained in the online textbook that the package accompanies,
+    Schneider (2026) "Individual Psychometrics"
+    <https://individual-psychometrics.rbind.io/>. Stability coefficients are
+    estimated with the model from Breit, Scherrer, Tucker-Drob, and Preckel
+    (2024) "The stability of cognitive abilities: A meta-analytic review of
+    longitudinal studies" <doi:10.1037/bul0000425>.
 License: CC0
 Language: en-US
 Encoding: UTF-8

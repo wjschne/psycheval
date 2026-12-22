@@ -12,7 +12,8 @@ w2logit(w, refw = 500)
 \item{refw}{numeric vector of reference W scores}
 }
 \value{
-numeric vector of logits
+A numeric vector of logits, one for each value of \code{w}. Positive
+values mean that \code{w} is above \code{refw}.
 }
 \description{
 Convert W scores to logits

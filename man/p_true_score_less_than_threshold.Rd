@@ -18,7 +18,8 @@ p_true_score_less_than_threshold(x, threshold, rxx, mu = 100, sigma = 15)
 \item{sigma}{population standard deviation (default = 15)}
 }
 \value{
-A vector of probabilities
+A numeric vector of probabilities (between 0 and 1) that the true
+score is less than \code{threshold}, given the observed score \code{x}
 }
 \description{
 Assumes bivariate normality of true and observed scores.

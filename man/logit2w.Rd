@@ -12,7 +12,8 @@ logit2w(logit, refw = 500)
 \item{refw}{numeric vector of reference W scores}
 }
 \value{
-numeric vector of W scores
+A numeric vector of W scores, one for each value of \code{logit}. A
+logit of 0 corresponds to a W score of \code{refw}.
 }
 \description{
 Convert logits to W scores

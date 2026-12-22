@@ -14,7 +14,8 @@ warning)}
 \item{refw}{item difficulty in W-score units}
 }
 \value{
-numeric vector of probabilities
+A numeric vector of probabilities (between 0 and 1) that a person
+with ability \code{w} answers an item of difficulty \code{refw} correctly
 }
 \description{
 Computes the probability that a person with ability \code{w} correctly answers an

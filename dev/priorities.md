@@ -4,11 +4,14 @@ Working checklist for psycheval development. Check items off (`- [x]`) as they a
 
 Last reviewed: 2026-12-03
 
-## Waiting on CRAN (0.1.2, submitted 2026-11-27)
+## Waiting on CRAN (0.1.2 submitted 2026-11-27, changes requested; resubmitting as 0.2.0)
 
-- [ ] If CRAN asks for changes: fix them, keep the version at 0.1.2 unless CRAN asks otherwise, rerun the release checklist below, and resubmit
+- [x] Make the changes CRAN asked for in its first review (done 2026-12-22: description wording and references, `\value` for `standard_score()`; `installed.packages()` was never used, which `cran-comments.md` explains)
+- [x] Settle the version number for the resubmission (decided 2026-12-22: 0.2.0, the version the deprecation warnings name)
+- [ ] Resubmit: rerun win-builder and R-hub, then `devtools::submit_cran()`
+- [ ] If CRAN asks for changes: fix them, keep the version at 0.2.0 unless CRAN asks otherwise, rerun the release checklist below, and resubmit
 - [ ] After acceptance, recreate the GitHub release with `usethis::use_github_release()` while `HEAD` is still the accepted commit (the first release and its `v0.1.2` tag were deleted on 2026-11-27 because they were made before acceptance). If commits have landed since, create the release by hand and point the tag at the accepted commit.
-- [ ] After acceptance, `usethis::use_dev_version()` (0.1.2.9000) and add a `# psycheval (development version)` heading to NEWS.md
+- [ ] After acceptance, `usethis::use_dev_version()` (0.2.0.9000) and add a `# psycheval (development version)` heading to NEWS.md
 - [ ] After acceptance, change the README install instructions to `install.packages("psycheval")` (keep the r-universe line for the development version), then re-knit
 - [x] Commit the pending `.Rbuildignore` change (`^CRAN-SUBMISSION$` and `^dev$`) (done 2026-12-03)
 
@@ -35,7 +38,7 @@ Last reviewed: 2026-12-03
 - [x] Finish CODE-5 (row 11; done 2026-12-05: S7 validator messages are an exception, and the `conditional_covariance()` variable-list error ends with a period)
 - [x] Rename the `r_dd` output of `difference_score()` to `rdd` (row 10; done 2026-12-05, a breaking change listed in NEWS.md with the other output renames)
 - [x] Give the lists returned by `difference_score()` and `conditional_covariance()` S3 classes with `format()` and `print()` methods (row 9; done 2026-12-05). The "Open inconsistencies" table is now empty.
-- [ ] Next release is 0.2.0 (the deprecation warnings name that version). Remove the deprecated arguments, the .90 fallback for omitted `rxx`/`ryy` in `difference_score()`, and the 500 fallback for omitted `w` in `w2p()`, no earlier than the release after it.
+- [ ] After 0.2.0 is on CRAN: remove the deprecated arguments, the .90 fallback for omitted `rxx`/`ryy` in `difference_score()`, and the 500 fallback for omitted `w` in `w2p()`, no earlier than the release after it.
 - [x] Add tests for the exported functions that have none (TEST-2): `composite_covariance()`, `multivariate_ci()`, `w2p()`, `logit2w()`, `w2logit()`, `estimated_stability()` (done 2026-12-03, with hand-checked values per TEST-3; also added hand-checked tests for `difference_score()`, `p_true_score_less_than_threshold()`, and `rpi()`)
 - [x] Split `tests/testthat/test-main.R` into one file per topic (TEST-1) (done 2026-12-03)
 - [x] Add a `tests/testthat/test-conventions.R` that checks the rules that can be checked automatically (done 2026-12-05; the checked rules are listed at the top of `dev/CONVENTIONS.md`, and it found the two new rows in the open inconsistencies table and a missing `@return` for `standard_score()`, now added)
