@@ -20,7 +20,8 @@ logit2w(logit, refw = 500)
 
 ## Value
 
-numeric vector of W scores
+A numeric vector of W scores, one for each value of `logit`. A logit of
+0 corresponds to a W score of `refw`.
 
 ## Examples
 

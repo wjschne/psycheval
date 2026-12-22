@@ -50,7 +50,8 @@ composite_score(
 
 ## Value
 
-A single composite score
+A single number: the composite score, on a scale with mean
+`mu_composite` and standard deviation `sigma_composite`
 
 ## Examples
 

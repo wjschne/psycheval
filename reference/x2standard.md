@@ -14,9 +14,10 @@ x2standard(
   sigma_x = NULL,
   mu_new = 100,
   sigma_new = 15,
-  digits = ifelse(sigma_new == 1, 2, 0),
-  rxx = 0.95,
-  ci_level = 0.95
+  accuracy = ifelse(sigma_new == 1, 0.01, 1),
+  rxx = 0.9,
+  ci_level = 0.95,
+  digits = deprecated()
 )
 ```
 
@@ -48,14 +49,19 @@ x2standard(
 
   standard deviation of new scores
 
-- digits:
+- accuracy:
 
-  number of decimal digits used when displaying confidence intervals
-  (defaults to 2 for z-scores and 0 otherwise)
+  rounding accuracy used when formatting the confidence interval (the
+  `ci` property), as in
+  [`scales::number()`](https://scales.r-lib.org/reference/number.html):
+  `1` rounds to whole numbers, `.01` to two decimals. Defaults to `.01`
+  for z-scores (`sigma_new = 1`) and `1` otherwise.
 
 - rxx:
 
-  reliability coefficient. If `x` is a
+  reliability coefficient (default .90). It affects only the estimated
+  true score and confidence interval properties of the result. If `x` is
+  a
   [standard_score](https://wjschne.github.io/psycheval/reference/standard_score.md)
   and `rxx` is not supplied, the `rxx` property of `x` is used.
 
@@ -66,11 +72,18 @@ x2standard(
   and `ci_level` is not supplied, the `ci_level` property of `x` is
   used.
 
+- digits:
+
+  **\[deprecated\]** Use `accuracy` instead (`digits = 2` is
+  `accuracy = .01`).
+
 ## Value
 
-a
+A
 [standard_score](https://wjschne.github.io/psycheval/reference/standard_score.md)
-object
+object: a numeric vector of the scores rescaled to the new metric, with
+properties such as the confidence interval (`ci`), estimated true score,
+and percentile rank (read them with `@`)
 
 ## Examples
 

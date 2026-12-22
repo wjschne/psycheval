@@ -43,6 +43,11 @@ standard_score(
 
   rounding accuracy used when formatting `ci`
 
+## Value
+
+A `standard_score` object: a numeric vector of observed scores with the
+properties listed under Slots (read them with `@`).
+
 ## Slots
 
 - `estimated_true_score`:

@@ -24,12 +24,13 @@ invisibly if the required packages are not available.
 
 ## Details
 
-The app needs the following packages: shiny, bsicons, reactable,
-shinyjs, dplyr, stringr, tibble, readr, bslib, scales, brand.yml,
-lubridate, htmltools, purrr, shinyvalidate, tidyr, fresh,
-unusualprofile, ggplot2, ggtext, distributional, ggdist, writexl,
-readxl, ggnormalviolin, and ragg. If any are missing, the user is asked
-for permission before they are installed.
+The app needs the following packages: `shiny`, `bsicons`, `reactable`,
+`shinyjs`, `dplyr`, `stringr`, `tibble`, `readr`, `bslib`, `scales`,
+`brand.yml`, `lubridate`, `htmltools`, `purrr`, `shinyvalidate`,
+`tidyr`, `fresh`, `unusualprofile`, `ggplot2`, `ggtext`,
+`distributional`, `ggdist`, `writexl`, `readxl`, `ggnormalviolin`, and
+`ragg`. If any are missing, the user is asked for permission before they
+are installed.
 
 ## Examples
 

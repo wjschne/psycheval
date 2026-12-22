@@ -7,14 +7,16 @@ units (a 20-point W difference corresponds to odds of 9 to 1).
 ## Usage
 
 ``` r
-w2p(w = 500, refw = 500)
+w2p(w, refw = 500)
 ```
 
 ## Arguments
 
 - w:
 
-  person ability in W-score units
+  person ability in W-score units (required; until psycheval 0.2.0 it
+  defaulted to 500, and omitting it still uses 500 with a deprecation
+  warning)
 
 - refw:
 
@@ -22,7 +24,8 @@ w2p(w = 500, refw = 500)
 
 ## Value
 
-numeric vector of probabilities
+A numeric vector of probabilities (between 0 and 1) that a person with
+ability `w` answers an item of difficulty `refw` correctly
 
 ## Examples
 

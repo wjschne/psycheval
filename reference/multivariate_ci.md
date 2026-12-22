@@ -8,7 +8,17 @@ measurement errors.
 ## Usage
 
 ``` r
-multivariate_ci(x, r_xx, mu, sigma, ci = 0.95, v_names = names(x))
+multivariate_ci(
+  x,
+  rxx,
+  mu,
+  cov_matrix,
+  ci_level = 0.95,
+  v_names = names(x),
+  r_xx = deprecated(),
+  sigma = deprecated(),
+  ci = deprecated()
+)
 ```
 
 ## Arguments
@@ -17,7 +27,7 @@ multivariate_ci(x, r_xx, mu, sigma, ci = 0.95, v_names = names(x))
 
   a vector of observed scores
 
-- r_xx:
+- rxx:
 
   a vector of reliability coefficients
 
@@ -25,17 +35,21 @@ multivariate_ci(x, r_xx, mu, sigma, ci = 0.95, v_names = names(x))
 
   a vector of population means
 
-- sigma:
+- cov_matrix:
 
   a covariance matrix of the observed scores
 
-- ci:
+- ci_level:
 
   confidence level (between 0 and 1)
 
 - v_names:
 
   a vector of variable names
+
+- r_xx, sigma, ci:
+
+  **\[deprecated\]** Use `rxx`, `cov_matrix`, and `ci_level` instead.
 
 ## Value
 
@@ -45,7 +59,7 @@ A data frame with the following columns:
 
 - `x` - Variable scores
 
-- `r_xx` - Reliability coefficients
+- `rxx` - Reliability coefficients
 
 - `mu_univariate` - Expected true score estimated from the corresponding
   observed score
@@ -83,7 +97,7 @@ x <- c(
 )
 
 # Reliability Coefficients
-r_xx <- c(
+rxx <- c(
   vci = .92,
   vsi = .92,
   fri = .93,
@@ -105,20 +119,20 @@ R <- matrix(
 )
 
 # Covariance matrix
-sigma <- R * 15^2
+cov_matrix <- R * 15^2
 
 # Population means
 mu <- rep(100, 5)
 
 mci <- multivariate_ci(
   x = x,
-  r_xx = r_xx,
+  rxx = rxx,
   mu = mu,
-  sigma = sigma
+  cov_matrix = cov_matrix
 )
 
 mci
-#>     variable   x r_xx mu_univariate see_univariate mu_multivariate
+#>     variable   x  rxx mu_univariate see_univariate mu_multivariate
 #> vci      vci 130 0.92         127.6       4.069398       126.69804
 #> vsi      vsi 130 0.92         127.6       4.069398       126.11601
 #> fri      fri  70 0.93          72.1       3.827205        77.64056

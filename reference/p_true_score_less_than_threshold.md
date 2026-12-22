@@ -20,7 +20,7 @@ p_true_score_less_than_threshold(x, threshold, rxx, mu = 100, sigma = 15)
 
 - rxx:
 
-  reliability coefficient (must be between 0 and 1, exclusively)
+  reliability coefficient (must be between 0 and 1, exclusive)
 
 - mu:
 
@@ -32,7 +32,8 @@ p_true_score_less_than_threshold(x, threshold, rxx, mu = 100, sigma = 15)
 
 ## Value
 
-A vector of probabilities
+A numeric vector of probabilities (between 0 and 1) that the true score
+is less than `threshold`, given the observed score `x`
 
 ## Examples
 

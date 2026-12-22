@@ -12,17 +12,21 @@ normality and uncorrelated measurement errors.
 difference_score(
   x,
   y,
-  r_xx = 0.9,
-  r_yy = 0.9,
-  r_xy = 0,
+  rxx,
+  ryy,
+  rxy = 0,
   mu = 100,
   sigma = 15,
-  ci = 0.95,
+  ci_level = 0.95,
   mu_x = mu,
   mu_y = mu,
   sigma_x = sigma,
   sigma_y = sigma,
-  tails = 2
+  tails = 2,
+  r_xx = deprecated(),
+  r_yy = deprecated(),
+  r_xy = deprecated(),
+  ci = deprecated()
 )
 ```
 
@@ -36,15 +40,15 @@ difference_score(
 
   second score
 
-- r_xx:
+- rxx:
 
-  reliability of x
+  reliability of x (required; see Details)
 
-- r_yy:
+- ryy:
 
-  reliability of y
+  reliability of y (required; see Details)
 
-- r_xy:
+- rxy:
 
   correlation between x and y
 
@@ -56,7 +60,7 @@ difference_score(
 
   population standard deviation of both x and y
 
-- ci:
+- ci_level:
 
   confidence level (between 0 and 1) of the confidence interval of the
   true difference score. The interval is always two-sided.
@@ -82,9 +86,15 @@ difference_score(
   number of tails (1 or 2) for the significance and prevalence of the
   difference score
 
+- r_xx, r_yy, r_xy, ci:
+
+  **\[deprecated\]** Use `rxx`, `ryy`, `rxy`, and `ci_level` instead.
+
 ## Value
 
-A list with the following elements:
+A list of class `difference_score` (it prints as a short summary; use
+`$` or [`unclass()`](https://rdrr.io/r/base/class.html) to get the
+elements) with the following elements:
 
 - `d` - Observed difference (`x - y`)
 
@@ -100,10 +110,17 @@ A list with the following elements:
 
 - `sd_d` - Population standard deviation of observed differences
 
-- `r_dd` - Reliability of the difference score
+- `rdd` - Reliability of the difference score
 
-- `x`, `y`, `r_xx`, `r_yy`, `r_xy`, `mu_x`, `mu_y`, `sigma_x`,
-  `sigma_y`, `tails`, `ci` - The input values
+- `x`, `y`, `rxx`, `ryy`, `rxy`, `mu_x`, `mu_y`, `sigma_x`, `sigma_y`,
+  `tails`, `ci_level` - The input values
+
+## Details
+
+`rxx` and `ryy` have no default, because every result depends on them.
+Until psycheval 0.2.0 they defaulted to .90; calls that omit them still
+use .90 but give a deprecation warning, and will be an error in a later
+release.
 
 ## Examples
 
@@ -111,64 +128,16 @@ A list with the following elements:
 difference_score(
   x = 120,
   y = 110,
-  r_xx = .95,
-  r_yy = .92,
-  r_xy = .65,
+  rxx = .95,
+  ryy = .92,
+  rxy = .65,
   mu = 100,
   sigma = 15
 )
-#> $d
-#> [1] 10
-#> 
-#> $d_ci_lb
-#> [1] -1.422461
-#> 
-#> $d_ci_ub
-#> [1] 17.70818
-#> 
-#> $d_sig
-#> [1] 0.06445772
-#> 
-#> $d_prevalence
-#> [1] 0.4255561
-#> 
-#> $sd_d
-#> [1] 12.5499
-#> 
-#> $r_dd
-#> [1] 0.8142857
-#> 
-#> $x
-#> [1] 120
-#> 
-#> $y
-#> [1] 110
-#> 
-#> $r_xx
-#> [1] 0.95
-#> 
-#> $r_yy
-#> [1] 0.92
-#> 
-#> $r_xy
-#> [1] 0.65
-#> 
-#> $mu_x
-#> [1] 100
-#> 
-#> $mu_y
-#> [1] 100
-#> 
-#> $sigma_x
-#> [1] 15
-#> 
-#> $sigma_y
-#> [1] 15
-#> 
-#> $tails
-#> [1] 2
-#> 
-#> $ci
-#> [1] 0.95
-#> 
+#> Difference score (x - y)
+#>   x = 120, y = 110, d = 10
+#>   Reliability of the difference (rdd): .81
+#>   95% CI of the true difference: -1 to 18
+#>   p (two-tailed): .064
+#>   Prevalence (two-tailed): .426
 ```

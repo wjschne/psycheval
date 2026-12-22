@@ -277,13 +277,13 @@ R_wisc
 
 d_ci <- multivariate_ci(
   x = x_wisc,
-  r_xx = rxx_wisc,
+  rxx = rxx_wisc,
   mu = rep(100, 5),
-  sigma = R_wisc * 225
+  cov_matrix = R_wisc * 225
 )
 
 d_ci
-#>     variable   x r_xx mu_univariate see_univariate mu_multivariate
+#>     variable   x  rxx mu_univariate see_univariate mu_multivariate
 #> VCI      VCI 130 0.92         127.6          4.069           127.8
 #> VSI      VSI 120 0.92         118.4          4.069           119.5
 #> FRI      FRI 123 0.93         121.4          3.827           122.3
@@ -319,7 +319,7 @@ correctly?
 
 ``` r
 
-rpi(x = 520, mu = 500)
+rpi(w = 520, refw = 500)
 #> [1] 0.9878
 ```
 
@@ -330,7 +330,7 @@ answer the question correctly?
 
 ``` r
 
-rpi(x = 520, mu = 500, reverse = TRUE)
+rpi(w = 520, refw = 500, reverse = TRUE)
 #> [1] 0.5
 ```
 
@@ -341,6 +341,6 @@ with ability of W = 520 will answer the question correctly?
 
 ``` r
 
-rpi(x = 520, mu = 500, criterion = .25)
+rpi(w = 520, refw = 500, criterion = .25)
 #> [1] 0.75
 ```

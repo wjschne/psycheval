@@ -20,7 +20,8 @@ w2logit(w, refw = 500)
 
 ## Value
 
-numeric vector of logits
+A numeric vector of logits, one for each value of `w`. Positive values
+mean that `w` is above `refw`.
 
 ## Examples
 
